@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Illegal move! · Checkmate Code</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root { --bg:#14110f; --text:#f1e8d6; --muted:#b8a993; --gold:#d8b25a; --sq1:#3b3129; --sq2:#241e19; color-scheme: dark; }
+    @media (prefers-color-scheme: light) { :root { --bg:#f5eddc; --text:#22180f; --muted:#5d4b37; --gold:#8a6212; --sq1:#f3e6cb; --sq2:#e3cfa8; color-scheme: light; } }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; text-align:center; padding:1rem;
+      font-family: Georgia, "Times New Roman", serif; color:var(--text); background-color:var(--bg);
+      background-image: conic-gradient(var(--sq1) 25%, var(--sq2) 0 50%, var(--sq1) 0 75%, var(--sq2) 0); background-size: 120px 120px; }
+    main { background: var(--bg); padding: 2.5rem 2rem; border-radius: 18px; border: 2px solid var(--gold); max-width: 560px; }
+    .k { font-size: 7rem; line-height: 1; color: var(--gold); display:inline-block; animation: wobble 2.4s ease-in-out infinite; }
+    @keyframes wobble { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+    @media (prefers-reduced-motion: reduce) { .k { animation: none; } }
+    h1 { font-size: 2.6rem; margin: .3em 0; }
+    p { color: var(--muted); font-family: system-ui, sans-serif; line-height: 1.6; }
+    a { display:inline-block; margin-top: 1rem; background: var(--gold); color: #1a1206; font: 700 1rem system-ui, sans-serif; padding: .85rem 1.25rem; border-radius: 10px; text-decoration: none; }
+    a:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="k" aria-hidden="true">♞</span>
+    <h1>Illegal move!</h1>
+    <p>That page isn't on our board. Even knights can't jump there.</p>
+    <a id="home" href="./">Return to the starting position</a>
+  </main>
+  <script>
+    // On GitHub Pages project sites the app lives under /<repo>/, so link back there.
+    (function () {
+      var seg = location.pathname.split('/')[1];
+      var base = /github\.io$/.test(location.hostname) && seg ? '/' + seg + '/' : '/';
+      document.getElementById('home').href = base;
+    })();
+  </script>
+</body>
+</html>
