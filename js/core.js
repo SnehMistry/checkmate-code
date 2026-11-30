@@ -301,7 +301,8 @@
     o = o || {};
     code = String(code).replace(/^\n+|\s+$/g, '');
     var id = 'cb' + Math.random().toString(36).slice(2, 9);
-    var runnable = o.runner && lang !== 'text' && lang !== 'output' && lang !== 'bash';
+    var RUNS = { python: ['python', 'py'], javascript: ['javascript', 'js'], sql: ['sql'], html: ['html'] };
+    var runnable = !!(o.runner && RUNS[o.runner] && RUNS[o.runner].indexOf(lang) !== -1);
     var label = LABEL[lang] || o.label || lang || 'code';
     return '<div class="code-block" data-code-id="' + id + '"' + (runnable ? ' data-runner="' + o.runner + '"' : '') + '>' +
       '<div class="code-head"><span>' + CC.esc(label) + '</span>' +
