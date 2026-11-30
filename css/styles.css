@@ -325,16 +325,28 @@ main:focus { outline: none; }
   font-size: .8rem; padding: .3rem .7rem; cursor: pointer;
 }
 
+/* Lists styled as components (role="list") never show browser markers or indent. */
+ol[role="list"], ul[role="list"] { list-style: none; padding: 0; margin: 0; }
+
 /* rank ladder on home */
-.rank-ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: .75rem; }
+.rank-ladder {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem;
+}
 .rank-step {
-  text-align: center; padding: 1.25rem .5rem; border-radius: var(--radius);
-  background: var(--surface); border: 1px solid var(--line); position: relative;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 1.1rem .6rem 1.25rem; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line); position: relative; min-width: 0;
+}
+.rank-step .rank-num {
+  font: 700 .68rem/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: .55rem;
 }
 .rank-step .glyph { font-size: 2.6rem; line-height: 1; display: block; color: var(--gold-strong); margin-bottom: .4rem; }
 .rank-step strong { font-family: var(--font-display); font-size: 1.1rem; display: block; }
 .rank-step small { color: var(--muted); font-size: .8rem; display: block; line-height: 1.35; margin-top: .3rem; }
-@media (max-width: 760px) { .rank-ladder { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .rank-ladder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .rank-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } }
 
 .feature { display: grid; gap: .5rem; }
 .feature .glyph { font-size: 2rem; color: var(--gold); }

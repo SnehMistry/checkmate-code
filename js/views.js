@@ -46,8 +46,8 @@
       '<section class="section"><div class="wrap">' +
         '<div class="section-head"><div><span class="eyebrow">The road to King</span><h2>Six ranks. One promotion.</h2></div>' +
         '<p class="muted" style="max-width:46ch">Each rank ends with a <strong>Checkmate Exam</strong>. Score 80% or more to win the piece as a badge and unlock the next rank.</p></div>' +
-        '<ol class="rank-ladder" role="list">' + RANKS.map(function (r) {
-          return '<li class="rank-step"><span class="glyph" aria-hidden="true">' + r.glyph + '</span><strong>' + r.name + '</strong><small>' + r.level + '<br>' + r.blurb + '</small></li>';
+        '<ol class="rank-ladder" role="list">' + RANKS.map(function (r, i) {
+          return '<li class="rank-step"><span class="rank-num">Rank ' + (i + 1) + '</span><span class="glyph" aria-hidden="true">' + r.glyph + '</span><strong>' + r.name + '</strong><small>' + r.level + '<br>' + r.blurb + '</small></li>';
         }).join('') + '</ol>' +
       '</div></section>' +
 
