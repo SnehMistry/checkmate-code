@@ -115,7 +115,7 @@ function runSnippet(id, code) {
     return r.ok ? { out: r.out } : { out: r.out, fail: (r.err || r.out).trim().split('\n').find((l) => /Error/.test(l)) || 'exit' };
   }
   if (id === 'sql' && TOOLS.python) {
-    const py = 'import sqlite3,sys\nd=sqlite3.connect(":memory:")\nd.executescript(sys.argv[1])\nrows=None\nfor st in [s for s in sys.argv[2].split(";") if s.strip()]:\n  cur=d.execute(st)\n  if cur.description: rows=cur.fetchall()\nfor r in rows or []:\n  print(" ".join("NULL" if v is None else str(v) for v in r))';
+    const py = 'import sqlite3,sys\nd=sqlite3.connect(":memory:")\nd.executescript(sys.argv[1])\nrows=None\nfor st in [s for s in sys.argv[2].split(";") if s.strip()]:\n  cur=d.execute(st)\n  if cur.description: rows=cur.fetchall()\nfor r in rows or []:\n  print(" ".join("NULL" if v is None else (str(int(v)) if isinstance(v,float) and v.is_integer() else str(v)) for v in r))';
     const r = exec('python3', ['-c', py, sqlSeed(), code]);
     return r.ok ? { out: r.out } : { fail: r.err.trim().split('\n').pop() };
   }
