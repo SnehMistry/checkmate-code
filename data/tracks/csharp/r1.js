@@ -13,7 +13,7 @@ if (rating >= 2000) Console.WriteLine("Expert");
 else if (rating >= 1200) Console.WriteLine("Club player");
 else Console.WriteLine("Beginner");
 
-// switch expression with patterns (C# 8+)
+// switch expression (C# 8+) with relational patterns (C# 9+)
 string level = rating switch
 {
     >= 2000 => "Expert",

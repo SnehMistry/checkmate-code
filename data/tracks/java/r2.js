@@ -596,7 +596,7 @@ Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String
 	at Board.main(Board.java:12)
 ~~~
 
-Read it like a story told backwards: «main» (line 12) called «total» (line 7), which called «valueOf», which crashed on line 3. Since Java 14, the NullPointerException message also says what was null (the exact wording depends on how the code was compiled). The bug is the «null» in the array.
+Read it like a story told backwards: «main» (line 12) called «total» (line 7), which called «valueOf», which crashed on line 3. Since Java 15 (Java 14 behind a flag), the NullPointerException message also says what was null (the exact wording depends on how the code was compiled). The bug is the «null» in the array.
 
 When one exception wraps another, the trace has a «Caused by:» section. The deepest «Caused by» is usually the real problem.
 

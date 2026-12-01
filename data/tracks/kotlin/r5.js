@@ -168,7 +168,7 @@ CI should run the same command you run locally. «./gradlew check» runs the tes
 // build.gradle.kts
 plugins {
     kotlin("jvm") version "2.1.0"
-    id("io.gitlab.arturbosch.detekt") version "1.23.6"
+    id("io.gitlab.arturbosch.detekt") version "1.23.8"   // use the current stable detekt release
 }
 
 repositories {

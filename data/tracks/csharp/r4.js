@@ -73,7 +73,7 @@ Console.WriteLine(fen[(space + 1)..(space + 2)].ToString());`,
     return span.Length;
 }`,
             a: 3,
-            e: 'Span is a stack-only ref struct and cannot live across an await in an async method (error CS4012). ReadOnlyMemory<char> can.',
+            e: 'Span is a stack-only ref struct and cannot live across an await in an async method (error CS4012 in C# 12; from C# 13 the local is allowed but using it after an await gives CS4007). ReadOnlyMemory<char> can.',
             fix: '    ReadOnlyMemory<char> span = fen.AsMemory();'
           }
         ],

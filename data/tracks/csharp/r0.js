@@ -9,7 +9,7 @@
         b: R`
 **C#** (said "C sharp") is a general-purpose programming language made by Microsoft. A team led by **Anders Hejlsberg** designed it, and it was released in 2002 together with the first version of **.NET**. The name comes from music: a sharp note is a half-step higher, so C# is "a step up" from C and C++.
 
-Since 2016 the language and the platform have been **free and open source**, and they run on Windows, macOS and Linux. The compiler (called **Roslyn**) and the runtime are developed in public on GitHub.
+Microsoft began open-sourcing the compiler and runtime in 2014, and since .NET Core 1.0 in 2016 the platform has been **free, open source** and able to run on Windows, macOS and Linux. The compiler (called **Roslyn**) and the runtime are developed in public on GitHub.
 
 ### Where is C# used today?
 - **Web services and APIs** with ASP.NET Core, used by banks, shops and many large companies.
