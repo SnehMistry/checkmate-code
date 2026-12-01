@@ -1,7 +1,7 @@
 /* =========================================================
    APP — hash router, theme toggle, nav, code-block buttons,
    and the "Checkmate!" celebration.
-   Routes:  #/  #/languages  #/lang/:id  #/lesson/:id/:rank/:n
+   Routes:  #/  #/learn  #/languages  #/lang/:id  #/lesson/:id/:rank/:n
             #/exam/:id/:rank  #/playground[/:runner]  #/puzzle[/:n]
             #/profile  #/which  #/about   (anything else → Illegal move!)
    ========================================================= */
@@ -10,8 +10,11 @@
   var $ = CC.$, $$ = CC.$$;
   var view = document.getElementById('view');
 
+  // Which languages have a full track comes from data/tracks/manifest.js.
+  CC.CATALOG.forEach(function (l) { l.track = CC.hasTrack(l.id); });
+
   var ROUTES = {
-    '': 'home', languages: 'languages', lang: 'lang', lesson: 'lesson', exam: 'exam',
+    '': 'home', learn: 'learn', languages: 'languages', lang: 'lang', lesson: 'lesson', exam: 'exam',
     playground: 'playground', puzzle: 'puzzle', profile: 'profile', which: 'which', about: 'about'
   };
 
@@ -29,7 +32,8 @@
 
     // nav state
     $$('.site-nav a[data-nav]').forEach(function (a) {
-      var on = a.dataset.nav === parts[0] || (a.dataset.nav === 'languages' && (parts[0] === 'lang' || parts[0] === 'lesson' || parts[0] === 'exam'));
+      var on = a.dataset.nav === parts[0] || (a.dataset.nav === 'languages' && parts[0] === 'lang') ||
+        (a.dataset.nav === 'learn' && (parts[0] === 'lesson' || parts[0] === 'exam' || parts[0] === 'which'));
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     closeNav();
@@ -50,11 +54,12 @@
     var l = p[0] && CC.findLang(p[0]);
     switch (name) {
       case 'home': return base + ' — Every grandmaster was once a pawn';
+      case 'learn': return 'Learn · ' + base;
       case 'languages': return 'All languages · ' + base;
       case 'lang': return (l ? l.name : 'Language') + ' · ' + base;
       case 'lesson': return (l ? l.name + ' lesson' : 'Lesson') + ' · ' + base;
       case 'exam': return (l ? l.name + ' ' : '') + 'Checkmate Exam · ' + base;
-      case 'playground': return 'Playground · ' + base;
+      case 'playground': return 'Practice playground · ' + base;
       case 'puzzle': return 'Daily Puzzle · ' + base;
       case 'profile': return 'My profile · ' + base;
       case 'which': return 'Which language should I learn? · ' + base;
@@ -171,6 +176,129 @@
     document.body.appendChild(wrap);
     wrap.querySelector('button').focus();
   };
+
+  /* ---------- search (languages + lesson titles) ---------- */
+  var overlay = $('#search'), input = $('#search-input'), results = $('#search-results'), status = $('#search-status');
+  var openBtn = $('#search-open'), lastFocus = null, sel = -1;
+  function norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function hilite(text, words) {
+    var out = CC.esc(text);
+    words.forEach(function (w) {
+      if (!w) return;
+      var re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+      out = out.replace(re, '<mark>$1</mark>');
+    });
+    return out;
+  }
+  function item(href, ico, title, sub, words) {
+    return '<a role="option" aria-selected="false" href="' + href + '"><span class="sr-ico" aria-hidden="true">' + ico + '</span><span>' + hilite(title, words) + (sub ? '<small>' + CC.esc(sub) + '</small>' : '') + '</span></a>';
+  }
+  function renderSearch() {
+    var q = norm(input.value.trim());
+    var words = q.split(/\s+/).filter(Boolean);
+    var html = '';
+    if (!words.length) {
+      var res = CC.resume();
+      html += '<div class="sr-group">Quick moves</div>' +
+        (res ? item(res.href, '♞', 'Continue where you left off', res.label, []) : '') +
+        item('#/which', '?', 'Which language should I learn?', 'A 6-question quiz picks one for you', []) +
+        item('#/languages', '♜', 'All ' + CC.CATALOG.length + ' languages', 'Browse and filter the board', []) +
+        item('#/puzzle', '♟', 'Today\'s puzzle', 'Fix the bug in one move', []);
+      results.innerHTML = html; options().forEach(function (a, i) { a.id = 'sr-opt-' + i; }); status.textContent = 'Type to search ' + CC.CATALOG.length + ' languages and every lesson title.';
+      sel = -1; input.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    var langs = CC.CATALOG.map(function (l) {
+      var n = norm(l.name), id = l.id;
+      var score = (n === q || id === q) ? 0 : (n.indexOf(q) === 0 || id.indexOf(q) === 0) ? 1 : words.every(function (w) { return n.indexOf(w) >= 0; }) ? 2 :
+        words.every(function (w) { return norm(l.name + ' ' + l.family + ' ' + l.uses.join(' ') + ' ' + l.paradigm).indexOf(w) >= 0; }) ? 3 : 9;
+      return { l: l, score: score };
+    }).filter(function (x) { return x.score < 9; }).sort(function (a, b) { return a.score - b.score || (b.l.track - a.l.track) || a.l.name.localeCompare(b.l.name); }).slice(0, 6);
+    if (langs.length) html += '<div class="sr-group">Languages</div>' + langs.map(function (x) {
+      return item('#/lang/' + x.l.id, x.l.track ? '♜' : '♙', x.l.name, (x.l.track ? 'Full course · ' + CC.lessonCount(x.l.id) + ' lessons' : 'Profile + starter lesson') + ' · ' + x.l.year, words);
+    }).join('');
+    var lessons = [];
+    var idx = CC.SEARCH_INDEX;
+    if (idx) {
+      // If the query names a language ("python loops"), only search that language's lessons.
+      var langWord = null;
+      Object.keys(idx).forEach(function (id) { var l = CC.findLang(id); if (l && words.length > 1 && words.indexOf(norm(l.name)) >= 0) langWord = id; });
+      var rest = langWord ? words.filter(function (w) { return w !== norm(CC.findLang(langWord).name); }) : words;
+      Object.keys(idx).forEach(function (id) {
+        if (langWord && id !== langWord) return;
+        var l = CC.findLang(id); if (!l) return;
+        idx[id].forEach(function (titles, r) {
+          titles.forEach(function (t, i) {
+            var nt = norm(t);
+            if (rest.every(function (w) { return nt.indexOf(w) >= 0; })) lessons.push({ id: id, r: r, i: i, t: t, l: l, starts: nt.indexOf(rest[0]) === 0 });
+          });
+        });
+      });
+      lessons.sort(function (a, b) { return (b.starts - a.starts) || (CC.findLang(a.id).difficulty - CC.findLang(b.id).difficulty) || a.r - b.r || a.i - b.i; });
+      var total = lessons.length;
+      lessons = lessons.slice(0, 30);
+      if (lessons.length) html += '<div class="sr-group">Lessons' + (total > 30 ? ' (top 30 of ' + total + ')' : '') + '</div>' + lessons.map(function (x) {
+        return item('#/lesson/' + x.id + '/' + x.r + '/' + x.i, CC.RANKS[x.r].glyph, x.t, x.l.name + ' › ' + CC.RANKS[x.r].name + ' › Lesson ' + (x.i + 1), rest);
+      }).join('');
+      status.textContent = (langs.length + lessons.length) ? langs.length + ' languages and ' + total + ' lessons found. Use ↑ ↓ and Enter.' : '';
+    } else {
+      status.textContent = 'Loading lesson titles…';
+    }
+    if (!langs.length && !lessons.length && idx) html = '<p class="muted" style="padding:1rem">No match. Try a language name, or a topic like “loops”, “functions” or “testing”.</p>';
+    results.innerHTML = html;
+    options().forEach(function (a, i) { a.id = 'sr-opt-' + i; });
+    input.removeAttribute('aria-activedescendant');
+    sel = -1;
+  }
+  function options() { return $$('a[role="option"]', results); }
+  function select(n) {
+    var o = options(); if (!o.length) return;
+    sel = (n + o.length) % o.length;
+    o.forEach(function (a, i) { a.setAttribute('aria-selected', String(i === sel)); });
+    input.setAttribute('aria-activedescendant', o[sel].id);
+    o[sel].scrollIntoView({ block: 'nearest' });
+  }
+  CC.openSearch = function () {
+    if (!overlay.hidden) return;
+    lastFocus = document.activeElement;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    input.value = '';
+    renderSearch();
+    input.focus();
+    CC.loadSearchIndex().then(renderSearch, function () { status.textContent = 'Lesson search is unavailable offline — languages still work.'; });
+  };
+  function closeSearch() {
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+    input.setAttribute('aria-expanded', 'false');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  openBtn.addEventListener('click', CC.openSearch);
+  $('#search-close').addEventListener('click', closeSearch);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeSearch(); });
+  results.addEventListener('click', function (e) { if (e.target.closest('a')) { overlay.hidden = true; document.body.style.overflow = ''; } });
+  input.addEventListener('input', renderSearch);
+  overlay.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); select(sel + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); select(sel - 1); }
+    else if (e.key === 'Enter' && e.target === input) {
+      var o = options(); var a = o[sel >= 0 ? sel : 0];
+      if (a) { e.preventDefault(); closeSearch(); location.hash = a.getAttribute('href'); }
+    } else if (e.key === 'Tab') {
+      // keep focus inside the dialog
+      var f = [input].concat(options(), [$('#search-close')]);
+      var i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K'))) { e.preventDefault(); CC.openSearch(); }
+  });
 
   window.addEventListener('hashchange', function () { CC.router(); });
   CC.router();

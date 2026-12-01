@@ -27,21 +27,25 @@
         <span class="brand-mark" aria-hidden="true">♞</span>
         <span class="brand-name">Checkmate <em>Code</em></span>
       </a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-        <span aria-hidden="true">☰</span>
-      </button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
-        <a href="#/languages" data-nav="languages">Languages</a>
-        <a href="#/playground" data-nav="playground">Playground</a>
-        <a href="#/puzzle" data-nav="puzzle">Daily Puzzle</a>
-        <a href="#/which" data-nav="which">Which language?</a>
-        <a href="#/profile" data-nav="profile" class="nav-rating" aria-label="My profile">
-          <span aria-hidden="true">♔</span> <span id="nav-elo">800</span>
-        </a>
-        <button class="theme-toggle" id="theme-toggle" aria-label="Switch to light ivory theme">
+        <a href="#/learn" data-nav="learn"><span class="nav-ico" aria-hidden="true">♙</span> Learn</a>
+        <a href="#/languages" data-nav="languages"><span class="nav-ico" aria-hidden="true">♜</span> Languages</a>
+        <a href="#/playground" data-nav="playground"><span class="nav-ico" aria-hidden="true">▶</span> Practice</a>
+        <a href="#/puzzle" data-nav="puzzle"><span class="nav-ico" aria-hidden="true">♞</span> Puzzle</a>
+        <a href="#/profile" data-nav="profile" class="nav-rating"><span class="nav-ico" aria-hidden="true">♔</span> My Profile <span class="elo-chip" aria-label="ELO rating"><span id="nav-elo">800</span></span></a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="search-open" type="button" aria-label="Search languages and lessons" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span class="search-hint" aria-hidden="true">Search</span>
+        </button>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light ivory theme">
           <span class="tt-dark" aria-hidden="true">♚</span><span class="tt-light" aria-hidden="true">♔</span>
         </button>
-      </nav>
+        <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -57,9 +61,10 @@
     <div class="footer-inner">
       <p class="footer-motto"><span aria-hidden="true">♙ → ♕</span> Every grandmaster was once a pawn.</p>
       <nav aria-label="Footer">
-        <a href="#/about">About</a>
+        <a href="#/learn">Learn</a>
+        <a href="#/which">Which language should I learn?</a>
         <a href="#/languages">All languages</a>
-        <a href="#/profile">My progress</a>
+        <a href="#/about">About</a>
       </nav>
       <p class="footer-small">Free forever. No accounts. Your progress lives only in your browser.</p>
     </div>
@@ -67,8 +72,23 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <div id="search" class="search-overlay" hidden>
+    <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+      <h2 id="search-title" class="sr-only">Search Checkmate Code</h2>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <label for="search-input" class="sr-only">Search languages and lessons</label>
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search a language or lesson — try “loops” or “Rust”" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+        <button class="btn btn-sm" type="button" id="search-close">Close</button>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Results"></div>
+      <p class="search-foot muted" id="search-status" aria-live="polite"></p>
+    </div>
+  </div>
+
   <script src="js/core.js"></script>
   <script src="data/catalog.js"></script>
+  <script src="data/tracks/manifest.js"></script>
   <script src="data/puzzles.js"></script>
   <script src="js/runners.js"></script>
   <script src="js/hero.js"></script>

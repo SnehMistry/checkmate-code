@@ -13,12 +13,11 @@
   function famName(id) { var f = CC.FAMILIES.filter(function (x) { return x.id === id; })[0]; return f ? f.name : id; }
   function diffDots(n) { return '<span class="diff" aria-label="Difficulty ' + n + ' out of 5">' + '●●●●●'.slice(0, n) + '<span class="muted">' + '○○○○○'.slice(0, 5 - n) + '</span></span>'; }
   function fullTracks() { return CC.CATALOG.filter(function (l) { return l.track; }); }
-  function trackLessonCount(t) { return t.ranks.reduce(function (n, r) { return n + r.lessons.length; }, 0); }
 
   /* =================== HOME =================== */
   V.home = function (p, el) {
     var s = CC.load();
-    var resume = lastLesson(s);
+    var resume = CC.resume();
     el.innerHTML =
       '<section class="hero checker-bg"><div class="wrap hero-grid">' +
         '<div>' +
@@ -26,8 +25,9 @@
           '<h1>Checkmate <span class="gold">Code</span></h1>' +
           '<p class="tagline">Every grandmaster was once a pawn.</p>' +
           '<p class="lede">Learn ' + CC.CATALOG.length + ' programming languages one move at a time. Climb from <strong>Pawn</strong> to <strong>King</strong> with lessons, quizzes, live coding and Checkmate Exams — no account, no cost, no ads.</p>' +
+          (resume ? '<div class="mt-2">' + CC.continueCard(resume) + '</div>' : '') +
           '<div class="btn-row mt-2">' +
-            (resume ? '<a class="btn btn-gold" href="' + resume.href + '">♞ Continue: ' + esc(resume.label) + '</a>' : '<a class="btn btn-gold" href="#/which">♙ Start as a Pawn</a>') +
+            (resume ? '' : '<a class="btn btn-gold btn-lg" href="#/learn">♙ Start learning</a>') +
             '<a class="btn" href="#/languages">Browse all languages</a>' +
             '<a class="btn btn-ghost" href="#/puzzle">Today\'s puzzle →</a>' +
           '</div>' +
@@ -71,19 +71,6 @@
   function feature(g, t, d) {
     return '<div class="card feature"><span class="glyph" aria-hidden="true">' + g + '</span><h3>' + t + '</h3><p class="muted mb-0">' + d + '</p></div>';
   }
-  function lastLesson(s) {
-    var best = null;
-    Object.keys(s.lessons).forEach(function (k) {
-      var v = s.lessons[k];
-      if (!best || (v.t || 0) > best.t) best = { k: k, t: v.t || 0 };
-    });
-    if (!best) return null;
-    var parts = best.k.split('/');
-    var lang = CC.findLang(parts[0]);
-    if (!lang) return null;
-    return { href: '#/lang/' + lang.id, label: lang.name };
-  }
-
   /* =================== LANGUAGE TILES =================== */
   function tileHTML(l) {
     var fam = CC.FAMILIES.filter(function (f) { return f.id === l.family; })[0];
@@ -118,6 +105,50 @@
     });
   }
   window.addEventListener('resize', function () { $$('.lang-board').forEach(paintChecker); });
+
+  /* =================== LEARN (start / continue) =================== */
+  var POPULAR = ['python', 'javascript', 'htmlcss', 'sql', 'java', 'csharp', 'cpp', 'typescript', 'go', 'rust', 'kotlin', 'swift', 'c', 'php', 'ruby', 'dart', 'r', 'lua', 'bash', 'scratch'];
+  V.learn = function (p, el) {
+    var resume = CC.resume();
+    var started = CC.CATALOG.filter(function (l) { return l.track && (anyLessonDone(l.id) || CC.ranksPassed(l.id) > 0); })
+      .map(function (l) { return { l: l, pr: CC.langProgress(l.id) }; });
+    var popular = POPULAR.map(CC.findLang).filter(function (l) { return l && l.track; });
+    if (popular.length < 8) popular = popular.concat(CC.CATALOG.filter(function (l) { return l.track && popular.indexOf(l) < 0; })).slice(0, 12);
+    function courseCard(l) {
+      var pr = CC.langProgress(l.id);
+      return '<li><a class="course-card" href="#/lang/' + l.id + '">' +
+        '<span class="course-name">' + esc(l.name) + '</span>' +
+        '<span class="muted course-meta">' + CC.lessonCount(l.id) + ' lessons · ' + diffDots(l.difficulty) + '</span>' +
+        (pr.done ? bar(pr.done, pr.total, l.name + ' progress') : '<span class="course-uses muted">' + esc(l.uses.slice(0, 3).join(' · ')) + '</span>') +
+        '</a></li>';
+    }
+    el.innerHTML = '<div class="wrap">' +
+      '<span class="eyebrow"><span aria-hidden="true">♙</span> Learn</span>' +
+      '<h1 tabindex="-1">' + (resume ? 'Welcome back!' : 'Your first move') + '</h1>' +
+      (resume
+        ? CC.continueCard(resume)
+        : '<p class="lede">New here? Pick a first language. <strong>Python</strong> is the friendliest start. Want to build websites? Start with <strong>HTML & CSS</strong>, then <strong>JavaScript</strong>.</p>' +
+          '<div class="start-grid">' +
+            startChoice('python', '♙', 'Python', 'Best first language. Short, readable, runs right here.') +
+            startChoice('htmlcss', '♘', 'HTML & CSS', 'Make your own web page in minutes.') +
+            startChoice('javascript', '♗', 'JavaScript', 'Make web pages move and react.') +
+          '</div>' +
+          '<p class="mt-2"><a class="btn" href="#/which">Not sure? Take the 1-minute “Which language?” quiz →</a></p>') +
+      (started.length ? '<section class="mt-3"><h2>Your courses</h2><ol class="my-courses" role="list">' + started.map(function (x) {
+          var st = CC.nextStep(x.l.id);
+          return '<li class="card my-course"><div class="flex-between"><a href="#/lang/' + x.l.id + '"><strong>' + esc(x.l.name) + '</strong></a><span class="muted">' + x.pr.done + ' / ' + x.pr.total + ' lessons · ' + x.pr.ranks + ' / 6 ranks</span></div>' +
+            bar(x.pr.done, x.pr.total, x.l.name + ' progress') +
+            '<a class="btn btn-sm mt-1" href="' + st.href + '">' + (st.done ? 'Review' : st.exam ? RANKS[st.r].glyph + ' Take the ' + RANKS[st.r].name + ' exam' : 'Next: ' + RANKS[st.r].name + ' · Lesson ' + (st.i + 1)) + ' →</a></li>';
+        }).join('') + '</ol></section>' : '') +
+      '<section class="mt-3"><div class="section-head"><div><h2>Popular courses</h2></div><a class="btn btn-sm" href="#/languages">All ' + CC.CATALOG.length + ' languages →</a></div>' +
+        '<ol class="course-grid" role="list">' + popular.map(courseCard).join('') + '</ol></section>' +
+    '</div>';
+    CC.focusHeading();
+  };
+  function startChoice(id, g, name, blurb) {
+    var l = CC.findLang(id); if (!l) return '';
+    return '<a class="start-choice card" href="#/lesson/' + id + '/0/0"><span class="sc-glyph" aria-hidden="true">' + g + '</span><strong>' + esc(name) + '</strong><span class="muted">' + esc(blurb) + '</span><span class="sc-go">Start lesson 1 →</span></a>';
+  }
 
   /* =================== ALL LANGUAGES =================== */
   var filt = { q: '', fam: 'all', diff: 'all', use: 'all', track: 'all' };
@@ -176,71 +207,95 @@
     apply();
   };
 
+  /* =================== SHARED BITS =================== */
+  function crumbs(items) {
+    return '<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list">' + items.map(function (it, i) {
+      var last = i === items.length - 1;
+      return '<li>' + (last || !it[1] ? '<span' + (last ? ' aria-current="page"' : '') + '>' + esc(it[0]) + '</span>' : '<a href="' + it[1] + '">' + esc(it[0]) + '</a>') + '</li>';
+    }).join('') + '</ol></nav>';
+  }
+  function bar(done, total, label) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    return '<div class="progress-bar" role="progressbar" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-valuetext="' + done + ' of ' + total + '"><span style="width:' + pct + '%"></span></div>';
+  }
+  function doneInRank(id, r, n) { var c = 0; for (var i = 0; i < n; i++) if (CC.lessonDone(id, r, i)) c++; return c; }
+  function langProgress(id) {
+    var counts = CC.TRACKS[id] || [1], done = 0, total = 0;
+    counts.forEach(function (n, r) { total += n; done += doneInRank(id, r, n); });
+    return { done: done, total: total, ranks: CC.ranksPassed(id) };
+  }
+  CC.langProgress = langProgress;
+  function continueCard(res, compact) {
+    if (!res) return '';
+    return '<a class="continue-card' + (compact ? ' compact' : '') + '" href="' + res.href + '">' +
+      '<span class="cc-glyph" aria-hidden="true">' + CC.RANKS[res.step.r].glyph + '</span>' +
+      '<span class="cc-text"><span class="cc-kicker">Continue where you left off</span><strong>' + esc(res.label) + '</strong></span>' +
+      '<span class="cc-arrow" aria-hidden="true">→</span></a>';
+  }
+  CC.continueCard = continueCard;
+
   /* =================== LANGUAGE PAGE =================== */
   V.lang = function (p, el) {
     var lang = CC.findLang(p[0]);
     if (!lang) return V.notfound(p, el);
     loading(el, 'Setting up the ' + lang.name + ' board…');
-    CC.loadTrack(lang.id).then(function (track) {
+    CC.loadMeta(lang.id).then(function (meta) {
       if (CC.currentRoute() !== 'lang/' + lang.id) return;
       var passed = CC.ranksPassed(lang.id);
       var runner = CC.RUNNER_FOR[lang.id];
+      var prog = langProgress(lang.id);
+      var step = CC.nextStep(lang.id);
+      var started = prog.done > 0 || passed > 0;
+      var startLabel = meta.starter ? '♙ Take the starter lesson'
+        : step.done ? '♔ Track complete — review the roadmap'
+        : started ? '♞ Continue: ' + RANKS[step.r].name + (step.exam ? ' Checkmate Exam' : ' · Lesson ' + (step.i + 1))
+        : '♙ Start lesson 1';
       var html = '<div class="wrap">' +
-        '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/languages">Languages</a> / ' + esc(famName(lang.family)) + ' / <span aria-current="page">' + esc(lang.name) + '</span></nav>' +
+        crumbs([['Languages', '#/languages'], [lang.name]]) +
         '<div class="lang-hero">' +
           '<div>' +
-            '<span class="eyebrow">' + esc(famName(lang.family)) + (lang.track ? ' · Full track' : ' · Profile') + '</span>' +
+            '<span class="eyebrow">' + esc(famName(lang.family)) + (meta.starter ? ' · Profile' : ' · Full course') + '</span>' +
             '<h1>' + esc(lang.name) + '</h1>' +
             '<p class="lede">' + CC.inline(lang.name + ' ' + lang.summary) + '</p>' +
-            '<p>' + CC.inline(lang.why) + '</p>' +
-            '<dl class="facts">' +
-              fact('Created', lang.year) + fact('Creator', esc(lang.creator)) + fact('Paradigm', esc(lang.paradigm)) +
-              fact('Difficulty', diffDots(lang.difficulty)) + fact('Used for', esc(lang.uses.join(', '))) +
-              fact('Runs here?', runner ? '<span style="color:var(--good)">Yes — live in your browser</span>' : 'Quizzes & exercises') +
-            '</dl>' +
-            '<div class="btn-row">' +
-              (lang.track ? '<a class="btn btn-gold" href="' + nextLessonHref(lang.id, track) + '">' + (passed || anyLessonDone(lang.id) ? '♞ Continue the track' : '♙ Start as a Pawn') + '</a>' : '<a class="btn btn-gold" href="#/lesson/' + lang.id + '/0/0">♙ Starter lesson</a>') +
+            (meta.starter ? '' :
+              '<div class="lang-progress card">' +
+                '<div class="flex-between"><strong>Your progress</strong><span class="muted">' + prog.done + ' / ' + prog.total + ' lessons · ' + passed + ' / 6 ranks won</span></div>' +
+                bar(prog.done, prog.total, lang.name + ' course progress') +
+              '</div>') +
+            '<div class="btn-row mt-2">' +
+              '<a class="btn btn-gold btn-lg" href="' + step.href + '">' + startLabel + '</a>' +
               '<a class="btn" href="' + esc(lang.tryUrl) + '" target="_blank" rel="noopener">Install / try: ' + esc(lang.tryName) + '<span class="sr-only"> (opens in a new tab)</span></a>' +
             '</div>' +
+            '<details class="lang-facts mt-2"><summary>Facts about ' + esc(lang.name) + '</summary>' +
+              '<p>' + CC.inline(lang.why) + '</p>' +
+              '<dl class="facts">' +
+                fact('Created', lang.year) + fact('Creator', esc(lang.creator)) + fact('Paradigm', esc(lang.paradigm)) +
+                fact('Difficulty', diffDots(lang.difficulty)) + fact('Used for', esc(lang.uses.join(', '))) +
+                fact('Runs here?', runner ? '<span style="color:var(--good)">Yes — live in your browser</span>' : 'Quizzes & exercises') +
+              '</dl></details>' +
           '</div>' +
           '<div class="card card-wood"><h2 class="mt-0" style="font-size:1.25rem">Hello, World!</h2>' +
-            CC.codeBlock(lang.hello, lang.hl || 'generic', { runner: runner, label: lang.name }) +
+            CC.codeBlock(lang.hello, lang.id, { runner: runner, label: lang.name }) +
           '</div>' +
         '</div>' +
         '<hr class="board-rule">';
 
-      if (track.starter) {
-        html += '<div class="card"><span class="eyebrow">♙ Track coming soon</span><h2>Help build the ' + esc(lang.name) + ' track</h2>' +
-          '<p>This language has a profile and a starter lesson, but not yet a full Pawn-to-King course. Tracks are just data files, so anyone can add one: copy <code>data/languages/python.js</code>, rename it to <code>data/languages/' + esc(lang.id) + '.js</code>, rewrite the lessons, and set <code>track: true</code> for ' + esc(lang.name) + ' in <code>data/catalog.js</code>.</p>' +
-          '<div class="btn-row"><a class="btn btn-gold" href="#/lesson/' + lang.id + '/0/0">Take the starter lesson</a><a class="btn" href="#/about">How to contribute</a></div></div>';
+      if (meta.starter) {
+        html += '<div class="card"><span class="eyebrow">♙ Full course coming soon</span><h2>The ' + esc(lang.name) + ' course is being written</h2>' +
+          '<p>For now there is a starter lesson with a quiz. The full Pawn-to-King course (six ranks, Checkmate Exams) is on its way.</p>' +
+          '<div class="btn-row"><a class="btn btn-gold" href="#/lesson/' + lang.id + '/0/0">Take the starter lesson</a><a class="btn" href="#/languages">Pick another language</a></div></div>';
       } else {
         html += '<div class="section-head"><div><span class="eyebrow">Rank roadmap</span><h2>From Pawn to King in ' + esc(lang.name) + '</h2></div>' +
-          '<p class="muted">' + trackLessonCount(track) + ' lessons · 6 Checkmate Exams · ' + passed + '/6 ranks won</p></div>' +
-          '<div class="roadmap">' + pawnTrack(passed) + '<div class="rank-list">' + track.ranks.map(function (rk, r) { return rankCard(lang, track, rk, r, passed); }).join('') + '</div></div>';
+          '<p class="muted">' + prog.total + ' lessons · 6 Checkmate Exams</p></div>' +
+          '<div class="roadmap">' + pawnTrack(passed) + '<ol class="rank-list" role="list">' + meta.ranks.map(function (rk, r) { return rankCard(lang, rk, r, step); }).join('') + '</ol></div>';
       }
       html += '</div>';
       el.innerHTML = html;
       CC.focusHeading();
-      var walker = $('.pawn-walker', el);
-      if (walker) {
-        // animate the pawn walking from its start square to the current rank
-        walker.style.bottom = (12.5) + '%';
-        requestAnimationFrame(function () { requestAnimationFrame(function () { walker.style.bottom = (12.5 * (1 + passed)) + '%'; }); });
-      }
-    }, function () { el.innerHTML = '<div class="wrap"><h1>Could not load this track</h1><p>Please check your connection and reload.</p></div>'; });
+    }, function () { el.innerHTML = '<div class="wrap"><h1>Could not load this course</h1><p>Please check your connection and reload.</p></div>'; });
   };
   function fact(k, v) { return '<div class="fact"><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
   function anyLessonDone(id) { var s = CC.load(); return Object.keys(s.lessons).some(function (k) { return k.indexOf(id + '/') === 0; }); }
-  function nextLessonHref(id, track) {
-    for (var r = 0; r < track.ranks.length; r++) {
-      if (!CC.rankUnlocked(id, r)) break;
-      for (var i = 0; i < track.ranks[r].lessons.length; i++) if (!CC.lessonDone(id, r, i)) return '#/lesson/' + id + '/' + r + '/' + i;
-      var ex = CC.load().exams[id + '/' + r];
-      if (!ex || !ex.passed) return '#/exam/' + id + '/' + r;
-    }
-    return '#/lesson/' + id + '/0/0';
-  }
-  CC.nextLessonHref = nextLessonHref;
   function pawnTrack(passed) {
     var sq = '';
     for (var i = 8; i >= 1; i--) {
@@ -251,28 +306,37 @@
     return '<div class="pawn-track" aria-label="Your pawn has advanced ' + passed + ' of 6 ranks' + (promoted ? ' and promoted to a queen!' : '') + '" role="img">' + sq +
       '<span class="pawn-walker' + (promoted ? ' promoted' : '') + '" aria-hidden="true" style="bottom:' + (12.5 * (1 + passed)) + '%">' + (promoted ? '♕' : '♙') + '</span></div>';
   }
-  function rankCard(lang, track, rk, r, passed) {
+  function rankCard(lang, rk, r, step) {
     var R = RANKS[r];
     var unlocked = CC.rankUnlocked(lang.id, r);
     var ex = CC.load().exams[lang.id + '/' + r];
-    var done = rk.lessons.filter(function (_, i) { return CC.lessonDone(lang.id, r, i); }).length;
+    var n = rk.lessons.length;
+    var done = doneInRank(lang.id, r, n);
     var state = ex && ex.passed ? 'won' : unlocked ? 'open' : 'locked';
-    var stateLabel = state === 'won' ? '<span style="color:var(--good)">✓ Piece won (' + Math.round(ex.best * 100) + '%)</span>' : state === 'open' ? '<span class="pill pill-gold">' + done + '/' + rk.lessons.length + ' lessons</span>' : '<span class="muted">🔒 Locked</span>';
-    var open = state === 'open' || (r === 0 && passed === 0);
-    return '<details class="rank-card" data-state="' + state + '"' + (open ? ' open' : '') + '>' +
-      '<summary><span class="rc-glyph" aria-hidden="true">' + R.glyph + '</span><span><span class="rc-title">' + R.name + ' — ' + esc(rk.title || R.level) + '</span><br><span class="rc-sub">' + R.level + ': ' + R.blurb + '</span></span><span class="rc-state">' + stateLabel + '</span></summary>' +
+    var stateLabel = state === 'won' ? '<span class="rc-badge won">✓ Won · ' + Math.round(ex.best * 100) + '%</span>'
+      : state === 'open' ? '<span class="rc-badge open">' + done + ' / ' + n + ' lessons</span>'
+      : '<span class="rc-badge locked"><span aria-hidden="true">🔒</span> Locked</span>';
+    var isCurrent = !step.done && step.r === r;
+    return '<li><details class="rank-card" data-state="' + state + '"' + (isCurrent ? ' open' : '') + '>' +
+      '<summary>' +
+        '<span class="rc-glyph" aria-hidden="true">' + R.glyph + '</span>' +
+        '<span class="rc-main"><span class="rc-kicker">Rank ' + (r + 1) + ' · ' + R.name + '</span><span class="rc-title">' + esc(rk.title || R.level) + '</span>' +
+          (state === 'locked' ? '<span class="rc-sub">Win the ' + RANKS[r - 1].name + ' Checkmate Exam to unlock</span>' : bar(done, n, R.name + ' rank progress')) +
+        '</span>' +
+        '<span class="rc-state">' + stateLabel + '</span>' +
+      '</summary>' +
       '<div class="rc-body">' +
-        '<div class="progress-bar mb-2" role="progressbar" aria-label="' + R.name + ' lessons complete" aria-valuemin="0" aria-valuemax="' + rk.lessons.length + '" aria-valuenow="' + done + '"><span style="width:' + (done / rk.lessons.length * 100) + '%"></span></div>' +
-        '<ol class="lesson-links" role="list">' + rk.lessons.map(function (ls, i) {
+        '<ol class="lesson-links" role="list">' + rk.lessons.map(function (t, i) {
           var d = CC.lessonDone(lang.id, r, i);
+          var here = isCurrent && !step.exam && step.i === i;
           return unlocked
-            ? '<li><a href="#/lesson/' + lang.id + '/' + r + '/' + i + '"><span class="check" aria-hidden="true">' + (d ? '✓' : (i + 1)) + '</span>' + esc(ls.t) + (d ? '<span class="sr-only"> (completed)</span>' : '') + '</a></li>'
-            : '<li><span class="locked"><span class="check" aria-hidden="true">🔒</span>' + esc(ls.t) + '</span></li>';
+            ? '<li><a href="#/lesson/' + lang.id + '/' + r + '/' + i + '"' + (here ? ' class="next-up"' : '') + '><span class="check' + (d ? ' done' : '') + '" aria-hidden="true">' + (d ? '✓' : (i + 1)) + '</span><span class="ll-title">' + esc(t) + '</span>' + (d ? '<span class="sr-only"> (completed)</span>' : '') + (here ? '<span class="pill pill-gold">Next</span>' : '') + '</a></li>'
+            : '<li><span class="locked"><span class="check" aria-hidden="true">🔒</span><span class="ll-title">' + esc(t) + '</span><span class="sr-only"> (locked)</span></span></li>';
         }).join('') + '</ol>' +
         (unlocked
-          ? '<a class="btn ' + (done === rk.lessons.length && !(ex && ex.passed) ? 'btn-gold' : '') + '" href="#/exam/' + lang.id + '/' + r + '">' + R.glyph + ' ' + (ex && ex.passed ? 'Retake' : 'Take') + ' the ' + R.name + ' Checkmate Exam</a>'
-          : '<p class="muted mb-0">Pass the ' + RANKS[r - 1].name + ' Checkmate Exam (80%+) to unlock this rank.</p>') +
-      '</div></details>';
+          ? '<a class="btn ' + (isCurrent && step.exam ? 'btn-gold' : '') + '" href="#/exam/' + lang.id + '/' + r + '">' + R.glyph + ' ' + (ex && ex.passed ? 'Retake' : 'Take') + ' the ' + R.name + ' Checkmate Exam</a>'
+          : '<p class="muted mb-0"><span aria-hidden="true">🔒</span> Pass the ' + RANKS[r - 1].name + ' Checkmate Exam (80%+) to unlock this rank.</p>') +
+      '</div></details></li>';
   }
 
   /* =================== LESSON =================== */
@@ -281,30 +345,38 @@
     var r = +p[1] || 0, i = +p[2] || 0;
     if (!lang) return V.notfound(p, el);
     loading(el);
-    CC.loadTrack(lang.id).then(function (track) {
-      var rk = track.ranks[r];
+    Promise.all([CC.loadMeta(lang.id), CC.loadRank(lang.id, r)]).then(function (res) {
+      var meta = res[0], rk = res[1];
+      if (CC.currentRoute() !== 'lesson/' + lang.id + '/' + r + '/' + i) return;
       var ls = rk && rk.lessons[i];
       if (!ls) return V.notfound(p, el);
       var R = RANKS[r];
+      var trail = [['Languages', '#/languages'], [lang.name, '#/lang/' + lang.id], [R.name, '#/lang/' + lang.id], ['Lesson ' + (i + 1)]];
       if (!CC.rankUnlocked(lang.id, r)) {
-        el.innerHTML = '<div class="wrap-narrow center"><span style="font-size:4rem" aria-hidden="true">🔒</span><h1>This square is guarded</h1>' +
+        el.innerHTML = '<div class="wrap-narrow center">' + crumbs(trail) + '<span style="font-size:4rem" aria-hidden="true">🔒</span><h1>This square is guarded</h1>' +
           '<p class="lede" style="margin-inline:auto">Win the ' + RANKS[r - 1].name + ' Checkmate Exam in ' + esc(lang.name) + ' to unlock the ' + R.name + ' rank.</p>' +
-          '<div class="btn-row" style="justify-content:center"><a class="btn btn-gold" href="#/exam/' + lang.id + '/' + (r - 1) + '">Take the ' + RANKS[r - 1].name + ' exam</a><a class="btn" href="#/lang/' + lang.id + '">Back to roadmap</a></div></div>';
+          '<div class="btn-row" style="justify-content:center"><a class="btn btn-gold" href="#/exam/' + lang.id + '/' + (r - 1) + '">Take the ' + RANKS[r - 1].name + ' exam</a><a class="btn" href="#/lang/' + lang.id + '">Back to the roadmap</a></div></div>';
         CC.focusHeading();
         return;
       }
+      CC.markVisit(lang.id, r, i);
       var runner = CC.RUNNER_FOR[lang.id] || null;
-      var hl = track.lang || lang.hl;
-      var prev = i > 0 ? '#/lesson/' + lang.id + '/' + r + '/' + (i - 1) : null;
-      var next = i < rk.lessons.length - 1 ? '#/lesson/' + lang.id + '/' + r + '/' + (i + 1) : (track.starter ? '#/lang/' + lang.id : '#/exam/' + lang.id + '/' + r);
-      var nextLabel = i < rk.lessons.length - 1 ? 'Next lesson →' : (track.starter ? 'Back to ' + lang.name : R.glyph + ' Take the Checkmate Exam');
+      var hl = lang.id === 'htmlcss' ? 'html' : lang.id;
+      var n = rk.lessons.length;
+      var prevCount = r > 0 && meta.ranks[r - 1] ? meta.ranks[r - 1].lessons.length : 0;
+      var prev = i > 0 ? '#/lesson/' + lang.id + '/' + r + '/' + (i - 1) : (r > 0 && CC.rankUnlocked(lang.id, r - 1) && prevCount ? '#/lesson/' + lang.id + '/' + (r - 1) + '/' + (prevCount - 1) : null);
+      var prevLabel = i > 0 ? '← Previous lesson' : '← Last ' + RANKS[r - 1 < 0 ? 0 : r - 1].name + ' lesson';
+      var next = i < n - 1 ? '#/lesson/' + lang.id + '/' + r + '/' + (i + 1) : (meta.starter ? '#/lang/' + lang.id : '#/exam/' + lang.id + '/' + r);
+      var nextLabel = i < n - 1 ? 'Next lesson →' : (meta.starter ? 'Back to ' + lang.name + ' →' : R.glyph + ' Checkmate Exam →');
 
-      var side = '<aside class="lesson-side card" aria-label="Lessons in this rank"><h2>' + R.glyph + ' ' + R.name + ' rank</h2><ol class="lesson-links" role="list">' +
+      var side = '<aside class="lesson-side card" aria-label="Lessons in this rank"><h2>' + R.glyph + ' ' + R.name + ' rank</h2>' +
+        bar(doneInRank(lang.id, r, n), n, R.name + ' rank progress') +
+        '<ol class="lesson-links mt-1" role="list">' +
         rk.lessons.map(function (x, j) {
           var d = CC.lessonDone(lang.id, r, j);
-          return '<li><a href="#/lesson/' + lang.id + '/' + r + '/' + j + '"' + (j === i ? ' aria-current="page" style="border-color:var(--gold)"' : '') + '><span class="check" aria-hidden="true">' + (d ? '✓' : j + 1) + '</span>' + esc(x.t) + '</a></li>';
+          return '<li><a href="#/lesson/' + lang.id + '/' + r + '/' + j + '"' + (j === i ? ' aria-current="page"' : '') + '><span class="check' + (d ? ' done' : '') + '" aria-hidden="true">' + (d ? '✓' : j + 1) + '</span><span class="ll-title">' + esc(x.t) + '</span>' + (d ? '<span class="sr-only"> (completed)</span>' : '') + '</a></li>';
         }).join('') + '</ol>' +
-        (track.starter ? '' : '<a class="btn btn-sm" href="#/exam/' + lang.id + '/' + r + '">' + R.glyph + ' Checkmate Exam</a>') +
+        (meta.starter ? '' : '<a class="btn btn-sm" href="#/exam/' + lang.id + '/' + r + '">' + R.glyph + ' Checkmate Exam</a>') +
         '<p class="mt-2 mb-0"><a href="#/lang/' + lang.id + '">← ' + esc(lang.name) + ' roadmap</a></p></aside>';
 
       var practice = ls.p ? '<div class="callout practice"><h3><span aria-hidden="true">♞</span> Your move (practice)</h3>' + CC.md(ls.p.task) +
@@ -312,67 +384,82 @@
         (runner ? '' : '<p class="muted mb-0"><small>' + esc(lang.name) + ' needs a compiler that is too big to run free in the browser, so practise with the quiz below — or paste the code into the official playground: <a href="' + esc(lang.tryUrl) + '" target="_blank" rel="noopener">' + esc(lang.tryName) + '<span class="sr-only"> (opens in a new tab)</span></a>.</small></p>') +
         '</div>' : '';
 
+      var qn = (ls.q || []).length;
       el.innerHTML = '<div class="wrap"><div class="lesson-layout">' + side +
         '<article class="lesson-article">' +
-          '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/languages">Languages</a> / <a href="#/lang/' + lang.id + '">' + esc(lang.name) + '</a> / ' + R.name + ' / <span aria-current="page">Lesson ' + (i + 1) + '</span></nav>' +
-          '<span class="eyebrow"><span aria-hidden="true">' + R.glyph + '</span> ' + R.name + ' · Lesson ' + (i + 1) + ' of ' + rk.lessons.length + '</span>' +
+          crumbs(trail) +
+          '<span class="eyebrow"><span aria-hidden="true">' + R.glyph + '</span> ' + R.name + ' · Lesson ' + (i + 1) + ' of ' + n + '</span>' +
           '<h1 tabindex="-1">' + esc(ls.t) + '</h1>' +
+          '<div class="btn-row lesson-top-actions"><button class="btn btn-sm" type="button" data-goto-quiz>♞ Jump to the quiz (' + qn + ' questions)</button></div>' +
           '<div class="prose">' + CC.md(ls.b, { lang: hl, runner: runner }) +
-            (ls.m && ls.m.length ? '<div class="callout blunders"><h3><span aria-hidden="true">??</span> Common blunders</h3><ul>' + ls.m.map(function (m) { return '<li>' + CC.inline(m) + '</li>'; }).join('') + '</ul></div>' : '') +
+            (ls.m && ls.m.length ? '<div class="callout blunders"><h3><span aria-hidden="true">??</span> Common mistakes</h3><ul>' + ls.m.map(function (m) { return '<li>' + CC.inline(m) + '</li>'; }).join('') + '</ul></div>' : '') +
             (ls.s ? '<div class="callout summary"><h3><span aria-hidden="true">♔</span> Summary</h3><p class="mb-0">' + CC.inline(ls.s) + '</p></div>' : '') +
             practice +
           '</div>' +
-          '<h2 class="mt-3" id="quiz-h">Quiz: test your move</h2>' +
-          '<div id="lesson-quiz"></div>' +
-          '<div class="flex-between mt-3">' + (prev ? '<a class="btn" href="' + prev + '">← Previous</a>' : '<span></span>') + '<a class="btn btn-gold" href="' + next + '">' + nextLabel + '</a></div>' +
+          '<section class="quiz-section" aria-labelledby="quiz-h"><h2 class="mt-3" id="quiz-h" tabindex="-1">Quiz: test your move</h2>' +
+          '<div id="lesson-quiz"></div></section>' +
+          '<nav class="lesson-nav" aria-label="Lesson navigation">' +
+            (prev ? '<a class="btn" href="' + prev + '">' + prevLabel + '</a>' : '<span class="btn btn-ghost" aria-disabled="true">First lesson</span>') +
+            '<button class="btn" type="button" data-goto-quiz>Take the quiz</button>' +
+            '<a class="btn btn-gold" href="' + next + '">' + nextLabel + '</a>' +
+          '</nav>' +
         '</article></div></div>';
       CC.focusHeading();
+      $$('[data-goto-quiz]', el).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var h = $('#quiz-h', el);
+          h.scrollIntoView({ behavior: CC.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+          try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+        });
+      });
 
       var key = lang.id + '/' + r + '/' + i;
       CC.Quiz($('#lesson-quiz', el), ls.q || [], {
         lang: hl, rank: r, mode: 'lesson', uid: 'l',
-        onFinish: function (c, n, pct, box) {
+        onFinish: function (c, total, pct, box) {
           var s = CC.load();
           var prevRec = s.lessons[key];
-          s.lessons[key] = { done: true, score: Math.max(c, prevRec ? prevRec.score : 0), total: n, t: Date.now() };
+          s.lessons[key] = { done: true, score: Math.max(c, prevRec ? prevRec.score : 0), total: total, t: Date.now() };
           CC.save(s);
-          box.innerHTML = '<div class="card score-board"><div class="big">' + c + ' / ' + n + '</div><p class="mt-1">' +
-            (pct === 1 ? 'Flawless! A perfect game.' : pct >= 0.66 ? 'Strong play. Lesson complete!' : 'Lesson complete — review the blunders and try the quiz again later.') +
+          box.innerHTML = '<div class="card score-board"><div class="big">' + c + ' / ' + total + '</div><p class="mt-1">' +
+            (pct === 1 ? 'Flawless! A perfect game.' : pct >= 0.6 ? 'Strong play. Lesson complete!' : 'Lesson complete — review the mistakes above and try the quiz again later.') +
             '</p><div class="btn-row" style="justify-content:center"><a class="btn btn-gold" href="' + next + '">' + nextLabel + '</a><button class="btn" type="button" data-retry>Retry quiz</button></div></div>';
           $('[data-retry]', box).addEventListener('click', function () { CC.router(true); });
-          // update the sidebar tick
           var a = $('.lesson-side a[aria-current="page"] .check', el);
-          if (a) a.textContent = '✓';
+          if (a) { a.textContent = '✓'; a.classList.add('done'); }
         }
       });
-    }, function () { el.innerHTML = '<div class="wrap"><h1>Could not load this lesson</h1></div>'; });
+    }, function () { el.innerHTML = '<div class="wrap"><h1>Could not load this lesson</h1><p>Please check your connection and reload.</p></div>'; });
   };
 
   /* =================== EXAM =================== */
+  CC.EXAM_SIZE = 20;
   V.exam = function (p, el) {
     var lang = CC.findLang(p[0]);
     var r = +p[1] || 0;
     if (!lang) return V.notfound(p, el);
+    if (!CC.hasTrack(lang.id)) return V.notfound(p, el);
     loading(el);
-    CC.loadTrack(lang.id).then(function (track) {
-      var rk = track.ranks[r];
-      if (!rk || track.starter) return V.notfound(p, el);
+    CC.loadRank(lang.id, r).then(function (rk) {
+      if (CC.currentRoute() !== 'exam/' + lang.id + '/' + r) return;
+      if (!rk) return V.notfound(p, el);
       var R = RANKS[r];
       if (!CC.rankUnlocked(lang.id, r)) { location.hash = '#/lesson/' + lang.id + '/' + r + '/0'; return; }
+      // The exam: every exam question (up to 20), topped up with lesson questions to 20.
+      var own = CC.shuffle((rk.exam || []).slice()).slice(0, CC.EXAM_SIZE);
       var pool = [];
       rk.lessons.forEach(function (ls) { (ls.q || []).forEach(function (q) { pool.push(q); }); });
-      (rk.exam || []).forEach(function (q) { pool.push(q); });
-      var qs = CC.shuffle(pool);
+      var qs = CC.shuffle(own.concat(CC.shuffle(pool).slice(0, Math.max(0, CC.EXAM_SIZE - own.length))));
       var need = Math.ceil(qs.length * CC.PASS_MARK);
       el.innerHTML = '<div class="wrap-narrow">' +
-        '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/lang/' + lang.id + '">' + esc(lang.name) + '</a> / <span aria-current="page">' + R.name + ' Checkmate Exam</span></nav>' +
+        crumbs([['Languages', '#/languages'], [lang.name, '#/lang/' + lang.id], [R.name, '#/lang/' + lang.id], ['Checkmate Exam']]) +
         '<span class="eyebrow"><span aria-hidden="true">' + R.glyph + '</span> ' + esc(lang.name) + ' · ' + R.name + ' rank</span>' +
         '<h1 tabindex="-1">The ' + R.name + ' Checkmate Exam</h1>' +
         '<p class="lede">' + qs.length + ' moves. Get at least <strong>' + need + '</strong> right (80%) to win the ' + R.name + ' ' + R.glyph + ' and unlock ' + (RANKS[r + 1] ? 'the ' + RANKS[r + 1].name + ' rank' : 'the title of ' + esc(lang.name) + ' King') + '.</p>' +
         '<div id="exam-quiz"></div></div>';
       CC.focusHeading();
       CC.Quiz($('#exam-quiz', el), qs, {
-        lang: track.lang || lang.hl, rank: r, mode: 'exam', uid: 'x',
+        lang: lang.id === 'htmlcss' ? 'html' : lang.id, rank: r, mode: 'exam', uid: 'x',
         onFinish: function (c, n, pct, box) {
           var s = CC.load();
           var k = lang.id + '/' + r;
@@ -386,13 +473,13 @@
               '<a class="btn" href="#/lang/' + lang.id + '">Roadmap</a></div></div>';
             CC.celebrate(r, lang.name);
           } else {
-            box.innerHTML = '<div class="card score-board"><div class="big">' + Math.round(pct * 100) + '%</div><h2 class="mt-1">Not mate yet</h2><p>You needed ' + need + ' of ' + n + '. Review the lessons marked with blunders, then try again — the questions get shuffled.</p>' +
-              '<div class="btn-row" style="justify-content:center"><button class="btn btn-gold" type="button" data-retry>Rematch</button><a class="btn" href="#/lang/' + lang.id + '">Back to roadmap</a></div></div>';
+            box.innerHTML = '<div class="card score-board"><div class="big">' + Math.round(pct * 100) + '%</div><h2 class="mt-1">Not mate yet</h2><p>You needed ' + need + ' of ' + n + '. Review the lessons, then try again — the questions get shuffled.</p>' +
+              '<div class="btn-row" style="justify-content:center"><button class="btn btn-gold" type="button" data-retry>Rematch</button><a class="btn" href="#/lang/' + lang.id + '">Back to the roadmap</a></div></div>';
             $('[data-retry]', box).addEventListener('click', function () { CC.router(true); window.scrollTo(0, 0); });
           }
         }
       });
-    });
+    }, function () { el.innerHTML = '<div class="wrap"><h1>Could not load this exam</h1><p>Please check your connection and reload.</p></div>'; });
   };
 
   /* =================== PLAYGROUND =================== */
@@ -409,7 +496,7 @@
     if (stashed && stashed.runner) runner = stashed.runner;
     var code = stashed && stashed.code ? stashed.code : CC.getPref('cc-pg-' + runner, SAMPLES[runner]);
     el.innerHTML = '<div class="wrap">' +
-      '<span class="eyebrow">Analysis board</span><h1 tabindex="-1">Coding Playground</h1>' +
+      '<span class="eyebrow">Analysis board</span><h1 tabindex="-1">Practice playground</h1>' +
       '<p class="lede">Write code and press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to run it. Nothing leaves your device.</p>' +
       '<div class="pg-toolbar">' +
         '<div class="field"><label for="pg-lang">Language</label><select id="pg-lang">' + Object.keys(CC.RUNNER_NAMES).map(function (k) { return '<option value="' + k + '"' + (k === runner ? ' selected' : '') + '>' + CC.RUNNER_NAMES[k] + '</option>'; }).join('') + '</select></div>' +
@@ -598,6 +685,7 @@
 
     el.innerHTML = '<div class="wrap">' +
       '<span class="eyebrow">Player card</span><h1 tabindex="-1">My profile</h1>' +
+      (CC.resume() ? '<div class="mb-2">' + CC.continueCard(CC.resume()) + '</div>' : '<p><a class="btn btn-gold btn-lg" href="#/learn">♙ Start your first lesson</a></p>') +
       (CC.storageOK ? '' : '<div class="callout blunders"><strong>Heads up:</strong> your browser is blocking storage, so progress will be lost when you close this tab. Use “Export progress” to keep a copy.</div>') +
       '<div class="stat-row">' +
         stat(s.rating, 'ELO rating', '<span class="title-badge">' + CC.title(s.rating) + '</span>') +
@@ -779,12 +867,12 @@
       '<p class="lede">Checkmate Code is a free, open academy for learning programming languages, dressed up as a chess club. Every lesson is a move; every rank is a piece you earn.</p>' +
       '<h2>How it works</h2><ul>' +
         '<li><strong>' + CC.CATALOG.length + ' language profiles</strong> covering web, systems, scripting, functional, mobile, data, enterprise, query, specialty and historic languages.</li>' +
-        '<li><strong>' + fullTracks().length + ' full tracks</strong> (' + fullTracks().map(function (l) { return l.name; }).join(', ') + ') with six ranks from Pawn to King, each ending in a Checkmate Exam.</li>' +
+        '<li><strong>' + fullTracks().length + ' full courses</strong> with six ranks from Pawn to King. Every lesson has examples, common mistakes, a summary and a quiz, and every rank ends in a 20-question Checkmate Exam.</li>' +
         '<li><strong>Live coding</strong> for Python (Pyodide), JavaScript (Web Workers), SQL (sql.js) and HTML/CSS (sandboxed preview).</li>' +
         '<li><strong>ELO rating</strong>: you start at 800. Each answer is a game against a question rated by its rank (Pawn questions are 800, King questions are 1800). Beat a tough question and you gain more.</li>' +
       '</ul>' +
       '<h2>Your privacy</h2><p>There are no accounts, cookies, trackers or servers. Your progress is saved in your own browser (localStorage). You can export it, import it, or reset it from <a href="#/profile">your profile</a>.</p>' +
-      '<h2>Contribute a track</h2><p>Each full track is one file in <code>data/languages/</code>. To add one, copy an existing track file, rewrite the lessons, and set <code>track: true</code> for that language in <code>data/catalog.js</code>. To add a puzzle, add an object to <code>data/puzzles.js</code>. No build step needed.</p>' +
+      '<h2>Contribute a lesson</h2><p>Each course lives in <code>data/tracks/&lt;language&gt;/</code>, with one file per rank (<code>r0.js</code> to <code>r5.js</code>). Edit a lesson there, then run <code>node tools/build.mjs</code> to refresh the lesson titles and search index, and <code>node tools/check.mjs &lt;language&gt; --run</code> to check it. The site itself has no build step. To add a puzzle, add an object to <code>data/puzzles.js</code>.</p>' +
       '<h2>Credits</h2><ul><li>Python in the browser: <a href="https://pyodide.org" target="_blank" rel="noopener">Pyodide</a> (MPL-2.0), loaded from jsDelivr.</li><li>SQL in the browser: <a href="https://sql.js.org" target="_blank" rel="noopener">sql.js</a> (MIT), loaded from jsDelivr.</li><li>Fonts: Playfair Display, Manrope and JetBrains Mono from Google Fonts (SIL Open Font License).</li><li>Chess pieces are Unicode characters; the board art is pure CSS.</li><li>All lessons, quizzes and puzzles were written for this site. Players in the SQL practice database are fictional.</li></ul>' +
       '<p class="tagline mt-3">Every grandmaster was once a pawn.</p></div>';
     CC.focusHeading();

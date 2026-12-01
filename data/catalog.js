@@ -1,7 +1,8 @@
 /* =========================================================
    LANGUAGE CATALOG — one profile per language.
    To add a language: copy one entry, change the fields.
-   Set track: true only if data/languages/<id>.js exists.
+   Full courses live in data/tracks/<id>/ (see data/tracks/README.md);
+   the site finds them through data/tracks/manifest.js.
    difficulty: 1 (gentle) … 5 (very hard)
    ========================================================= */
 (function () {
@@ -24,16 +25,16 @@
 
   CC.CATALOG = [
     /* ------------------------------ WEB ------------------------------ */
-    { id: 'javascript', name: 'JavaScript', family: 'web', year: 1995, creator: 'Brendan Eich', paradigm: 'multi-paradigm (event-driven, functional, object-oriented)', difficulty: 2, uses: ['web', 'mobile', 'cloud', 'games'], hl: 'javascript', track: true,
+    { id: 'javascript', name: 'JavaScript', family: 'web', year: 1995, creator: 'Brendan Eich', paradigm: 'multi-paradigm (event-driven, functional, object-oriented)', difficulty: 2, uses: ['web', 'mobile', 'cloud', 'games'], hl: 'javascript',
       summary: 'is the language of the web browser. Every modern browser runs it, and with Node.js it also runs on servers.',
       why: 'It is the only language that runs natively in every web browser, so it powers almost every interactive website you use.',
       hello: R`console.log("Hello, World!");`, tryName: 'MDN JavaScript Guide', tryUrl: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide' },
-    { id: 'typescript', name: 'TypeScript', family: 'web', year: 2012, creator: 'Anders Hejlsberg (Microsoft)', paradigm: 'multi-paradigm, statically typed superset of JavaScript', difficulty: 3, uses: ['web', 'cloud', 'enterprise'], hl: 'typescript', track: true,
+    { id: 'typescript', name: 'TypeScript', family: 'web', year: 2012, creator: 'Anders Hejlsberg (Microsoft)', paradigm: 'multi-paradigm, statically typed superset of JavaScript', difficulty: 3, uses: ['web', 'cloud', 'enterprise'], hl: 'typescript',
       summary: 'is JavaScript with types. It catches many mistakes before your code ever runs, then compiles to plain JavaScript.',
       why: 'Types act like labels on every box in your program, so editors can autocomplete and warn you about bugs while you type.',
       hello: R`const message: string = "Hello, World!";
 console.log(message);`, tryName: 'TypeScript Playground', tryUrl: 'https://www.typescriptlang.org/play' },
-    { id: 'htmlcss', name: 'HTML & CSS', family: 'web', year: 1993, creator: 'Tim Berners-Lee (HTML) & Håkon Wium Lie (CSS)', paradigm: 'declarative markup and style sheets', difficulty: 1, uses: ['web', 'education'], hl: 'html', track: true,
+    { id: 'htmlcss', name: 'HTML & CSS', family: 'web', year: 1993, creator: 'Tim Berners-Lee (HTML) & Håkon Wium Lie (CSS)', paradigm: 'declarative markup and style sheets', difficulty: 1, uses: ['web', 'education'], hl: 'html',
       summary: 'are the building blocks of every web page: HTML gives the page its structure and CSS gives it its looks.',
       why: 'They are not "programming" languages in the strict sense, but every web developer must know them, and you can see results instantly.',
       hello: R`<!doctype html>
@@ -69,7 +70,7 @@ function main(): void {
 }`, tryName: 'hacklang.org', tryUrl: 'https://docs.hhvm.com/hack/' },
 
     /* ---------------------------- SYSTEMS ---------------------------- */
-    { id: 'c', name: 'C', family: 'systems', year: 1972, creator: 'Dennis Ritchie (Bell Labs)', paradigm: 'imperative, procedural', difficulty: 4, uses: ['systems', 'embedded', 'games'], hl: 'c', track: true,
+    { id: 'c', name: 'C', family: 'systems', year: 1972, creator: 'Dennis Ritchie (Bell Labs)', paradigm: 'imperative, procedural', difficulty: 4, uses: ['systems', 'embedded', 'games'], hl: 'c',
       summary: 'is the small, fast language that operating systems like Linux and Windows are largely written in.',
       why: 'It shows you how a computer really works: memory, pointers and bytes. Many other languages borrow its syntax.',
       hello: R`#include <stdio.h>
@@ -78,7 +79,7 @@ int main(void) {
     printf("Hello, World!\n");
     return 0;
 }`, tryName: 'GCC (GNU Compiler Collection)', tryUrl: 'https://gcc.gnu.org/' },
-    { id: 'cpp', name: 'C++', family: 'systems', year: 1985, creator: 'Bjarne Stroustrup', paradigm: 'multi-paradigm (procedural, object-oriented, generic)', difficulty: 5, uses: ['systems', 'games', 'finance', 'embedded'], hl: 'cpp', track: true,
+    { id: 'cpp', name: 'C++', family: 'systems', year: 1985, creator: 'Bjarne Stroustrup', paradigm: 'multi-paradigm (procedural, object-oriented, generic)', difficulty: 5, uses: ['systems', 'games', 'finance', 'embedded'], hl: 'cpp',
       summary: 'adds classes, templates and much more to C. Game engines, browsers and trading systems rely on it for speed.',
       why: 'It gives you very high performance and control, with powerful abstractions that cost nothing at run time.',
       hello: R`#include <iostream>
@@ -87,13 +88,13 @@ int main() {
     std::cout << "Hello, World!\n";
     return 0;
 }`, tryName: 'isocpp.org — Get Started', tryUrl: 'https://isocpp.org/get-started' },
-    { id: 'rust', name: 'Rust', family: 'systems', year: 2010, creator: 'Graydon Hoare (later Mozilla & the Rust Foundation)', paradigm: 'multi-paradigm, memory-safe systems language', difficulty: 5, uses: ['systems', 'web', 'cloud', 'embedded'], hl: 'rust', track: true,
+    { id: 'rust', name: 'Rust', family: 'systems', year: 2010, creator: 'Graydon Hoare (later Mozilla & the Rust Foundation)', paradigm: 'multi-paradigm, memory-safe systems language', difficulty: 5, uses: ['systems', 'web', 'cloud', 'embedded'], hl: 'rust',
       summary: 'is a fast systems language whose compiler guarantees memory safety without a garbage collector. Version 1.0 shipped in 2015.',
       why: 'Its "borrow checker" stops whole families of crashes and security bugs before the program even runs.',
       hello: R`fn main() {
     println!("Hello, World!");
 }`, tryName: 'Rust Playground', tryUrl: 'https://play.rust-lang.org/' },
-    { id: 'go', name: 'Go', family: 'systems', year: 2009, creator: 'Robert Griesemer, Rob Pike & Ken Thompson (Google)', paradigm: 'imperative, concurrent', difficulty: 2, uses: ['cloud', 'systems', 'web'], hl: 'go', track: true,
+    { id: 'go', name: 'Go', family: 'systems', year: 2009, creator: 'Robert Griesemer, Rob Pike & Ken Thompson (Google)', paradigm: 'imperative, concurrent', difficulty: 2, uses: ['cloud', 'systems', 'web'], hl: 'go',
       summary: 'is a simple, fast, compiled language designed at Google for building reliable network services.',
       why: 'Goroutines and channels make concurrency easy, and the whole language fits in your head.',
       hello: R`package main
@@ -163,7 +164,7 @@ main :: proc() {
 }`, tryName: 'odin-lang.org', tryUrl: 'https://odin-lang.org/' },
 
     /* --------------------------- SCRIPTING --------------------------- */
-    { id: 'python', name: 'Python', family: 'scripting', year: 1991, creator: 'Guido van Rossum', paradigm: 'multi-paradigm (imperative, object-oriented, functional)', difficulty: 1, uses: ['data', 'ai', 'web', 'scripting', 'education', 'science'], hl: 'python', track: true,
+    { id: 'python', name: 'Python', family: 'scripting', year: 1991, creator: 'Guido van Rossum', paradigm: 'multi-paradigm (imperative, object-oriented, functional)', difficulty: 1, uses: ['data', 'ai', 'web', 'scripting', 'education', 'science'], hl: 'python',
       summary: 'is a clear, readable language loved by beginners and experts. It leads in AI, data science and automation.',
       why: 'Code reads almost like English, and a giant library ecosystem means someone has already built the tool you need.',
       hello: R`print("Hello, World!")`, tryName: 'python.org', tryUrl: 'https://www.python.org/about/gettingstarted/' },
@@ -267,7 +268,7 @@ pub fn main() {
   println("Hello, World!")`, tryName: 'Scastie (online Scala)', tryUrl: 'https://scastie.scala-lang.org/' },
 
     /* ----------------------------- MOBILE ---------------------------- */
-    { id: 'kotlin', name: 'Kotlin', family: 'mobile', year: 2011, creator: 'JetBrains (led by Andrey Breslav)', paradigm: 'multi-paradigm, statically typed (JVM, native, JS)', difficulty: 2, uses: ['mobile', 'enterprise', 'web'], hl: 'kotlin', track: true,
+    { id: 'kotlin', name: 'Kotlin', family: 'mobile', year: 2011, creator: 'JetBrains (led by Andrey Breslav)', paradigm: 'multi-paradigm, statically typed (JVM, native, JS)', difficulty: 2, uses: ['mobile', 'enterprise', 'web'], hl: 'kotlin',
       summary: 'is Google\'s preferred language for Android apps, and a modern, concise alternative to Java everywhere.',
       why: 'Null-safety is built into the type system, which stamps out the most common Java crash.',
       hello: R`fun main() {
@@ -331,7 +332,7 @@ run;`, tryName: 'SAS OnDemand for Academics (free)', tryUrl: 'https://www.sas.co
     print("Hello, World!")`, tryName: 'Modular docs', tryUrl: 'https://docs.modular.com/mojo/' },
 
     /* --------------------------- ENTERPRISE -------------------------- */
-    { id: 'java', name: 'Java', family: 'enterprise', year: 1995, creator: 'James Gosling (Sun Microsystems)', paradigm: 'object-oriented, class-based (JVM)', difficulty: 3, uses: ['enterprise', 'mobile', 'cloud', 'web'], hl: 'java', track: true,
+    { id: 'java', name: 'Java', family: 'enterprise', year: 1995, creator: 'James Gosling (Sun Microsystems)', paradigm: 'object-oriented, class-based (JVM)', difficulty: 3, uses: ['enterprise', 'mobile', 'cloud', 'web'], hl: 'java',
       summary: 'runs on the Java Virtual Machine. Banks, big companies and classic Android apps rely on it.',
       why: '"Write once, run anywhere": the same compiled code runs on any device that has a JVM.',
       hello: R`public class Main {
@@ -339,7 +340,7 @@ run;`, tryName: 'SAS OnDemand for Academics (free)', tryUrl: 'https://www.sas.co
         System.out.println("Hello, World!");
     }
 }`, tryName: 'dev.java — Learn', tryUrl: 'https://dev.java/learn/' },
-    { id: 'csharp', name: 'C#', family: 'enterprise', year: 2000, creator: 'Anders Hejlsberg (Microsoft)', paradigm: 'multi-paradigm, object-oriented (.NET)', difficulty: 3, uses: ['enterprise', 'games', 'web', 'cloud'], hl: 'csharp', track: true,
+    { id: 'csharp', name: 'C#', family: 'enterprise', year: 2000, creator: 'Anders Hejlsberg (Microsoft)', paradigm: 'multi-paradigm, object-oriented (.NET)', difficulty: 3, uses: ['enterprise', 'games', 'web', 'cloud'], hl: 'csharp',
       summary: 'is Microsoft\'s flagship language for .NET, used for business software, web APIs and Unity games.',
       why: 'It is modern, fast and well-designed, with LINQ and async/await making hard things simple.',
       hello: R`Console.WriteLine("Hello, World!");`, tryName: 'Learn .NET', tryUrl: 'https://dotnet.microsoft.com/en-us/learn/csharp' },
@@ -376,7 +377,7 @@ begin
 end.`, tryName: 'Lazarus / Free Pascal (free)', tryUrl: 'https://www.lazarus-ide.org/' },
 
     /* ----------------------------- QUERY ----------------------------- */
-    { id: 'sql', name: 'SQL', family: 'query', year: 1974, creator: 'Donald D. Chamberlin & Raymond F. Boyce (IBM)', paradigm: 'declarative, relational', difficulty: 2, uses: ['data', 'enterprise', 'web'], hl: 'sql', track: true,
+    { id: 'sql', name: 'SQL', family: 'query', year: 1974, creator: 'Donald D. Chamberlin & Raymond F. Boyce (IBM)', paradigm: 'declarative, relational', difficulty: 2, uses: ['data', 'enterprise', 'web'], hl: 'sql',
       summary: 'is how you ask questions of databases. Almost every app stores its data in a SQL database.',
       why: 'You describe *what* you want and the database figures out *how* to get it, like telling a librarian which book you need.',
       hello: R`SELECT 'Hello, World!' AS greeting;`, tryName: 'SQLite', tryUrl: 'https://www.sqlite.org/' },

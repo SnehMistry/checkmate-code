@@ -51,10 +51,10 @@
     memoryFallback = s;
     return s;
   };
-  CC.save = function (s) {
+  CC.save = function (s, silent) {
     memoryFallback = s;
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage blocked — keep in memory */ }
-    CC.emit('progress');
+    if (!silent) CC.emit('progress');
   };
   CC.resetProgress = function () {
     memoryFallback = freshState();
@@ -303,14 +303,17 @@
     var id = 'cb' + Math.random().toString(36).slice(2, 9);
     var RUNS = { python: ['python', 'py'], javascript: ['javascript', 'js'], sql: ['sql'], html: ['html'] };
     var runnable = !!(o.runner && RUNS[o.runner] && RUNS[o.runner].indexOf(lang) !== -1);
-    var label = LABEL[lang] || o.label || lang || 'code';
+    // A fence may name a catalog language (~~~swift): highlight with its mode and show its proper name.
+    var cat = CC.findLang && CC.findLang(lang);
+    var label = LABEL[lang] || (cat && cat.name) || o.label || lang || 'code';
+    var hlMode = cat && !LABEL[lang] ? (cat.hl || 'generic') : lang;
     return '<div class="code-block" data-code-id="' + id + '"' + (runnable ? ' data-runner="' + o.runner + '"' : '') + '>' +
       '<div class="code-head"><span>' + CC.esc(label) + '</span>' +
       '<span class="btn-row">' +
       '<button class="btn btn-sm" data-act="copy" aria-label="Copy code">Copy</button>' +
       (runnable ? '<button class="btn btn-sm" data-act="open" aria-label="Open this code in the playground">Playground</button><button class="btn btn-sm btn-gold" data-act="run" aria-label="Run this code">▶ Run</button>' : '') +
       '</span></div>' +
-      '<pre class="code" tabindex="0"><code>' + CC.highlight(code, lang) + '</code></pre>' +
+      '<pre class="code" tabindex="0"><code>' + CC.highlight(code, hlMode) + '</code></pre>' +
       '<textarea hidden aria-hidden="true">' + CC.esc(code) + '</textarea>' +
       '</div>';
   };
@@ -347,27 +350,70 @@
     return 'Novice';
   };
 
-  /* ---------------- Tracks ---------------- */
-  CC.tracks = {};
+  /* ---------------- Tracks ----------------
+     A full track lives in data/tracks/<id>/:
+       meta.js   — rank titles + lesson titles (small; loaded when the language page opens)
+       r0.js … r5.js — one file per rank with the lessons and exam (loaded when a lesson/exam opens)
+     data/tracks/manifest.js (loaded on every page) sets CC.TRACKS = { id: [lessons per rank] }.
+     Languages without a full track get a one-lesson starter track built in memory.
+  */
+  CC.TRACKS = CC.TRACKS || {};
+  CC.metas = {};
+  CC.ranks = {};            // "python/0" -> rank data
   var waiting = {};
-  CC.registerTrack = function (t) {
-    CC.tracks[t.id] = t;
-    (waiting[t.id] || []).forEach(function (f) { f(t); });
-    delete waiting[t.id];
-  };
+  function settle(key, val) { (waiting[key] || []).forEach(function (f) { f(val); }); delete waiting[key]; }
+  CC.registerMeta = function (id, meta) { CC.metas[id] = meta; settle('meta:' + id, meta); };
+  CC.registerRank = function (id, r, data) { CC.ranks[id + '/' + r] = data; settle('rank:' + id + '/' + r, data); };
+  CC.hasTrack = function (id) { return !!CC.TRACKS[id]; };
   CC.findLang = function (id) {
     return (CC.CATALOG || []).filter(function (l) { return l.id === id; })[0] || null;
   };
-  CC.loadTrack = function (id) {
+  function loadScript(src, key) {
+    return new Promise(function (resolve, reject) {
+      (waiting[key] = waiting[key] || []).push(resolve);
+      if (document.querySelector('script[data-key="' + key + '"]')) return;
+      var s = document.createElement('script');
+      s.src = src;
+      s.setAttribute('data-key', key);
+      s.onerror = function () { s.remove(); delete waiting[key]; reject(new Error('Could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureStarter(lang) {
+    if (CC.metas[lang.id]) return;
+    var st = CC.makeStarterTrack(lang);
+    CC.ranks[lang.id + '/0'] = st.ranks[0];
+    CC.metas[lang.id] = { starter: true, ranks: [{ title: 'Starter lesson', lessons: st.ranks[0].lessons.map(function (l) { return l.t; }) }] };
+  }
+  /* Titles for the roadmap. Resolves to { ranks: [{ title, lessons: [titles] }], starter? } */
+  CC.loadMeta = function (id) {
     var lang = CC.findLang(id);
     if (!lang) return Promise.reject(new Error('unknown language'));
-    if (CC.tracks[id]) return Promise.resolve(CC.tracks[id]);
-    if (!lang.track) { CC.tracks[id] = CC.makeStarterTrack(lang); return Promise.resolve(CC.tracks[id]); }
+    if (!CC.hasTrack(id)) ensureStarter(lang);
+    if (CC.metas[id]) return Promise.resolve(CC.metas[id]);
+    return loadScript('data/tracks/' + id + '/meta.js', 'meta:' + id);
+  };
+  /* Full content of one rank: { title, lessons: [...], exam: [...] } */
+  CC.loadRank = function (id, r) {
+    var lang = CC.findLang(id);
+    if (!lang) return Promise.reject(new Error('unknown language'));
+    if (!CC.hasTrack(id)) ensureStarter(lang);
+    var key = id + '/' + r;
+    if (CC.ranks[key]) return Promise.resolve(CC.ranks[key]);
+    if (!CC.hasTrack(id)) return Promise.resolve(null);
+    return loadScript('data/tracks/' + id + '/r' + r + '.js', 'rank:' + key);
+  };
+  CC.lessonCount = function (id) {
+    return (CC.TRACKS[id] || [1]).reduce(function (a, b) { return a + b; }, 0);
+  };
+  /* Lazy search index (lesson titles only). */
+  CC.loadSearchIndex = function () {
+    if (CC.SEARCH_INDEX) return Promise.resolve(CC.SEARCH_INDEX);
     return new Promise(function (resolve, reject) {
-      (waiting[id] = waiting[id] || []).push(resolve);
       var s = document.createElement('script');
-      s.src = 'data/languages/' + id + '.js';
-      s.onerror = function () { reject(new Error('Could not load track file for ' + id)); };
+      s.src = 'data/search-index.js';
+      s.onload = function () { resolve(CC.SEARCH_INDEX || {}); };
+      s.onerror = function () { reject(new Error('Could not load search index')); };
       document.head.appendChild(s);
     });
   };
@@ -421,6 +467,37 @@
     var s = CC.load(), n = 0;
     for (var r = 0; r < 6; r++) { var e = s.exams[langId + '/' + r]; if (e && e.passed) n++; else break; }
     return n;
+  };
+  /* The next thing to do in a language: first unfinished lesson of an unlocked rank, else that rank's exam. */
+  CC.nextStep = function (id) {
+    var counts = CC.TRACKS[id] || [1];
+    var s = CC.load();
+    for (var r = 0; r < counts.length; r++) {
+      if (!CC.rankUnlocked(id, r)) break;
+      for (var i = 0; i < counts[r]; i++) if (!CC.lessonDone(id, r, i)) return { href: '#/lesson/' + id + '/' + r + '/' + i, r: r, i: i, exam: false };
+      if (!CC.hasTrack(id)) return { href: '#/lesson/' + id + '/0/0', r: 0, i: 0, exam: false, done: true };
+      var ex = s.exams[id + '/' + r];
+      if (!ex || !ex.passed) return { href: '#/exam/' + id + '/' + r, r: r, i: 0, exam: true };
+    }
+    return { href: '#/lang/' + id, r: 5, i: 0, exam: false, done: true };
+  };
+  CC.nextLessonHref = function (id) { return CC.nextStep(id).href; };
+  /* "Continue where you left off": the language touched most recently. */
+  CC.resume = function () {
+    var s = CC.load();
+    var id = s.last && s.last.id, t = s.last ? s.last.t || 0 : 0;
+    Object.keys(s.lessons).forEach(function (k) { var v = s.lessons[k]; if ((v.t || 0) > t) { t = v.t || 0; id = k.split('/')[0]; } });
+    Object.keys(s.exams).forEach(function (k) { var v = s.exams[k]; if ((v.t || 0) > t) { t = v.t || 0; id = k.split('/')[0]; } });
+    var lang = id && CC.findLang(id);
+    if (!lang) return null;
+    var step = CC.nextStep(id);
+    var label = lang.name + ' · ' + CC.RANKS[step.r].name + (step.done ? ' · roadmap' : step.exam ? ' · Checkmate Exam' : ' · Lesson ' + (step.i + 1));
+    return { id: id, lang: lang, href: step.href, label: label, step: step };
+  };
+  CC.markVisit = function (id, r, i) {
+    var s = CC.load();
+    s.last = { id: id, r: r, i: i, t: Date.now() };
+    CC.save(s, true);
   };
   CC.lessonDone = function (langId, r, i) {
     var x = CC.load().lessons[langId + '/' + r + '/' + i];
