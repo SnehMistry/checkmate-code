@@ -238,7 +238,7 @@ Notice «'2700'» was converted to an integer (that is **type affinity**), but �
 ~~~sql
 CREATE TABLE tight (rating INTEGER) STRICT;
 INSERT INTO tight VALUES (2700);     -- fine
-INSERT INTO tight VALUES ('abc');    -- error: cannot store TEXT value in INTEGER column
+INSERT INTO tight VALUES ('abc');    -- error: cannot store TEXT value in INTEGER column tight.rating
 ~~~
 
 ### Where should rules live?

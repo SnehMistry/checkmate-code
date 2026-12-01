@@ -272,7 +272,7 @@ Vite processes CSS with PostCSS automatically when a PostCSS config file exists,
 "It looked fine on my screen" is not a test. Professionals check pages automatically *and* by hand.
 
 ### Automated accessibility checks with axe
-**axe-core** is an open-source engine that finds many accessibility problems: missing alt text and labels, low contrast, invalid ARIA, duplicate ids. You can use it as the **axe DevTools** browser extension, inside Lighthouse, or in tests:
+**axe-core** is an open-source engine that finds many accessibility problems: missing alt text and labels, low contrast, invalid ARIA, duplicate ids that ARIA attributes point to. You can use it as the **axe DevTools** browser extension, inside Lighthouse, or in tests:
 
 ~~~html
 <!-- axe would report every problem on this page -->
