@@ -612,7 +612,7 @@ Read it from left to right:
 2. The message — what went wrong (here, a typo: «scroe»).
 3. «(NameError)» — the **class** of the error.
 
-(That is how Ruby 3.4 prints it. Ruby 3.3 and older use a backtick as the opening quote and say «main:Object», but the parts are the same.)
+(That is how Ruby 3.4 prints it. Ruby 3.3 and older use a backtick as the opening quote, and Ruby 3.2 and older also say «main:Object», but the parts are the same.)
 
 ### The errors you will meet first
 ~~~ruby
