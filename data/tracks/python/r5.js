@@ -543,7 +543,7 @@ print(board.fen())
         s: 'Python changes through PEPs, ships a feature release every year, and is stewarded by the PSF and the Steering Council. Know the major libraries for web, data, ML, CLI and testing, and take part through forums, conferences and open source.',
         q: [
           { k: 'mc', q: 'What is a PEP?', o: ['A Python Enhancement Proposal describing a change or standard', 'A package installer', 'A Python editor', 'A type of error'], a: 0, e: 'PEPs are design documents; PEP 8 is the style guide.' },
-          { k: 'mc', q: 'How often does Python get a new feature release (like 3.12 → 3.13)?', o: ['About once a year', 'Every month', 'Every ten years', 'Only when Python 4 arrives'], a: 0, e: 'Since 2019 the release cycle has been annual (PEP 602).' },
+          { k: 'mc', q: 'How often does Python get a new feature release (like 3.12 → 3.13)?', o: ['About once a year', 'Every month', 'Every ten years', 'Only when Python 4 arrives'], a: 0, e: 'Since Python 3.9 (2020) the release cycle has been annual (PEP 602).' },
           { k: 'out', code: R`import sys
 print(sys.version_info.major)`, o: ['3', '2', '12', '3.12'], a: 0, e: '«major» is the first part of the version number: 3.' },
           { k: 'fill', q: 'Fill the module name that prints The Zen of Python.', code: 'import ___', a: ['this'], e: '«import this» is a long-standing Easter egg containing PEP 20.' },

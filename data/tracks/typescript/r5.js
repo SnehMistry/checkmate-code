@@ -437,12 +437,12 @@ for (const r of runtimes) console.log(r + " can run this file");
 **DefinitelyTyped** is a huge community repository of type definitions for JavaScript libraries, published as «@types/…» packages. Many libraries now ship their own types. Type-first libraries such as Zod (validation), tRPC (type-safe APIs) and Prisma (databases) build on TypeScript's inference.
 
 ### What is next
-Microsoft announced in 2025 that the compiler is being ported to Go (planned as TypeScript 7) for much faster builds. There is also a TC39 proposal ("type annotations") to let JavaScript engines ignore type syntax natively.
+Microsoft announced in 2025 that the compiler was being ported to Go, and TypeScript 7.0 (July 2026) shipped that native compiler: full builds are often about 10 times faster. There is also a TC39 proposal ("type annotations") to let JavaScript engines ignore type syntax natively.
 
 ### Joining in
 Read the official Handbook and release notes, follow the TypeScript blog, ask good questions with a minimal Playground link, and contribute types to DefinitelyTyped or fixes to libraries you use.`,
         m: ['Assuming every npm package ships types — check, or install «@types/<name>».', 'Thinking TypeScript only matters for front-end work; it is just as common on servers.', 'Staying on an old compiler version and missing years of improvements.'],
-        s: 'TypeScript (Microsoft, 2012) powers front-end frameworks, Node back-ends and tools like VS Code; Deno and Bun run it directly; DefinitelyTyped supplies types; a native Go compiler is on the way. Learn from the Handbook and contribute back.',
+        s: 'TypeScript (Microsoft, 2012) powers front-end frameworks, Node back-ends and tools like VS Code; Deno and Bun run it directly; DefinitelyTyped supplies types; TypeScript 7 brought a much faster native Go compiler. Learn from the Handbook and contribute back.',
         p: { task: 'Pick a small JavaScript library you like, check whether it ships types or has an «@types» package, and write a short typed example that uses it.' },
         q: [
           { k: 'mc', q: 'Who designed TypeScript?', o: ['Anders Hejlsberg at Microsoft', 'Brendan Eich at Netscape', 'Guido van Rossum', 'Ryan Dahl'], a: 0, e: 'Hejlsberg also designed C# and Turbo Pascal.' },

@@ -91,7 +91,7 @@ node hello.js       # Hello, World!
 ~~~
 
 ### Faster ways to run
-- Recent Node.js versions (23.6 and later) can run many «.ts» files directly with «node hello.ts». Node simply **strips the types**; it does not type-check, so still run «npx tsc --noEmit» to find mistakes.
+- Recent Node.js versions (22.18+ and 23.6 and later) can run many «.ts» files directly with «node hello.ts». Node simply **strips the types**; it does not type-check, so still run «npx tsc --noEmit» to find mistakes.
 - The **tsx** tool runs TypeScript files in one step: «npx tsx hello.ts».
 - No install at all? Use the [TypeScript Playground](https://www.typescriptlang.org/play) in your browser.
 
@@ -462,7 +462,7 @@ promote(5);
 ### Common errors you will meet
 - **TS2322** "Type 'X' is not assignable to type 'Y'" — a value of the wrong type.
 - **TS2345** — the same, but for a function argument.
-- **TS2339** "Property 'x' does not exist on type 'Y'" — usually a typo or the wrong type.
+- **TS2339** "Property 'x' does not exist on type 'Y'" — usually a typo or the wrong type (TS2551 adds "Did you mean …?" when the name is close to a real one).
 - **TS2304** "Cannot find name 'x'" — a misspelt or undeclared name.
 - **TS7006** "Parameter 'x' implicitly has an 'any' type" — add a type annotation.
 - **TS18048** "'x' is possibly 'undefined'" — handle the missing case.
@@ -551,7 +551,7 @@ console.log(${"`"}Rating: ${"${"}___}${"`"});`, a: ['rating'], e: 'Inside «${ }
         a: 0,
         e: 'Converting first gives 13; adding a number to a string joins them into "121".'
       },
-      { k: 'mc', q: 'Error TS2339 "Property \'lenght\' does not exist on type \'string\'" most likely means…', o: ['A typo in the property name', 'The string is empty', 'TypeScript is not installed', 'You need «any»'], a: 0, e: 'The property is spelt «length».' },
+      { k: 'mc', q: 'Error TS2551 "Property \'lenght\' does not exist on type \'string\'. Did you mean \'length\'?" most likely means…', o: ['A typo in the property name', 'The string is empty', 'TypeScript is not installed', 'You need «any»'], a: 0, e: 'The property is spelt «length».' },
       {
         k: 'bug',
         code: R`const opening: string = "Italian";

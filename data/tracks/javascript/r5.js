@@ -449,7 +449,7 @@ console.log(route("GET", "/games/42"), route("GET", "/games/abc").status);`
 JavaScript is the most widely used programming language in developer surveys, and its world is huge. Here is a map.
 
 ### How the language grows
-The language standard is called **ECMAScript**. A committee called **TC39** (browser makers, companies and community members) adds features through proposals with stages from 0 to 4. Stage 4 means "finished": it goes into that year's edition (ES2023, ES2024, …), and browsers and Node.js ship it.
+The language standard is called **ECMAScript**. A committee called **TC39** (browser makers, companies and community members) adds features through proposals with stages from 0 to 4 (plus a stage 2.7). Stage 4 means "finished": it goes into the next yearly edition (ES2023, ES2024, …), and browsers and Node.js ship it.
 
 ~~~javascript
 const ratings = [1500, 1720, 1610, 1890];
