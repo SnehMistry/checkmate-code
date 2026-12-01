@@ -826,7 +826,7 @@ it('rejects a score above 1', function () {
 ~~~
 
 Good tests are small, fast, independent of each other, and test **behaviour**, not private details. Write a failing test for each bug before you fix it.`,
-        m: ['Using «assertEquals» when types matter; «"1" == 1» passes. Use «assertSame».', 'Tests that depend on each other or on the current time or network, so they fail randomly.', 'Writing non-static data providers, which PHPUnit 10+ no longer accepts.'],
+        m: ['Using «assertEquals» when types matter; «"1" == 1» passes. Use «assertSame».', 'Tests that depend on each other or on the current time or network, so they fail randomly.', 'Writing non-static data providers: PHPUnit 10 deprecated them, and current versions require data providers to be public and static.'],
         s: 'PHPUnit tests extend TestCase and use assertSame, data providers (#[DataProvider] with static methods) and expectException; run them with vendor/bin/phpunit. Pest offers test()/it() with expect(). Coverage needs Xdebug or PCOV.',
         p: { task: 'Write PHPUnit tests for a function result(int $mine, int $theirs): string, including a data provider with at least four cases.' },
         q: [

@@ -55,7 +55,7 @@ int main() {
       {
         t: 'C++ today: compilers and toolchains',
         b: R`
-Bjarne Stroustrup began C++ in 1979 as "C with Classes" at Bell Labs. It was renamed C++ in 1983 and became an ISO standard in 1998. Since C++11 a new version arrives every three years: C++14, C++17, C++20, C++23, and C++26 is next.
+Bjarne Stroustrup began C++ in 1979 as "C with Classes" at Bell Labs. It was renamed C++ in 1983 and became an ISO standard in 1998. Since C++11 a new version arrives every three years: C++14, C++17, C++20, C++23, and C++26, finished by the committee in 2026 and awaiting ISO publication, is next.
 
 ### Where C++ is used today
 - **Games** — Unreal Engine and most big console games.
@@ -571,7 +571,7 @@ game.cpp:5:18: error: use of undeclared identifier 'Rating'; did you mean 'ratin
 int bonus(int rating);           // declared, never defined → linker error
 
 int main() {
-    int moves = 3.7;             // warning: implicit conversion turns 3.7 into 3
+    int moves = 3.7;             // clang warns: implicit conversion from 'double' to 'int' changes value from 3.7 to 3
     std::cout << moves << '\n';  // 3
     // std::cout << bonus(5);    // uncommenting this gives a linker error
 }

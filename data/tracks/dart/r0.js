@@ -336,7 +336,7 @@ void main() {
 ~~~dart
 void main() {
   String title = 'GM';
-  // title = null;           // Error: null can't be assigned to String
+  // title = null;           // Error: A value of type 'Null' can't be assigned to a variable of type 'String'.
   String? nickname;           // nullable, starts as null
   print(nickname);            // null
   print(nickname ?? 'none');  // ?? gives a fallback: none

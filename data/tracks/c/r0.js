@@ -100,7 +100,7 @@ C was created by **Dennis Ritchie** at Bell Labs in the early 1970s to write the
 - **Databases and tools** — SQLite, Redis, Git and curl are written in C.
 - **Other languages** — the main Python interpreter (CPython) and the Ruby interpreter are C programs.
 
-C is standardised by ISO. The versions are named after years: C89, C99, C11, **C17** (what this course uses) and the newest, C23.
+C is standardised by ISO. The versions are named after years: C89 (first an ANSI standard, adopted by ISO as C90), C99, C11, **C17** (what this course uses) and the newest, C23.
 
 ### Getting a compiler
 - **Linux:** install «gcc» or «clang» with your package manager, e.g. «sudo apt install build-essential».
@@ -604,14 +604,14 @@ Every C programmer sees hundreds of compiler messages. Reading them calmly is a 
 A message looks like this:
 
 ~~~text
-game.c:5:20: error: expected ';' after expression
+game.c:5:19: error: expected ';' after expression
     printf("e4\n")
                   ^
                   ;
 ~~~
 
 - «game.c» — the file
-- «5:20» — line 5, column 20
+- «5:19» — line 5, column 19
 - «error» or «warning» — how serious it is
 - then a description, the line, and a caret «^» pointing at the spot
 
@@ -623,7 +623,7 @@ An **error** stops the build: there is no program. A **warning** still builds a 
 
 int main(void) {
     int score = 10;
-    if (score = 0) {                 // warning: using the result of an assignment as a condition
+    if (score = 0) {                 // warning: using the result of an assignment as a condition without parentheses
         printf("zero\n");
     }
     printf("%d\n", 3.5);             // warning: format specifies type 'int' but the argument has type 'double'

@@ -611,7 +611,7 @@ void showSquare(SquareIndex s) => print(s.name);
 void main() {
   var e2 = SquareIndex(12);
   showSquare(e2);              // e2
-  // showSquare(12);           // Error: an int is not a SquareIndex
+  // showSquare(12);           // Error: The argument type 'int' can't be assigned to the parameter type 'SquareIndex'.
   print(e2.value);             // 12
 }
 ~~~

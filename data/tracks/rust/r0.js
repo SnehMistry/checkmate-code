@@ -542,6 +542,7 @@ fn main() {
     println!("{}", moves[5]);      // compiles, but panics here
 }
 ~~~
+It prints something like this (recent Rust versions also show a thread ID, as in «thread 'main' (12345) panicked at …»):
 ~~~text
 thread 'main' panicked at src/main.rs:4:20:
 index out of bounds: the len is 2 but the index is 5

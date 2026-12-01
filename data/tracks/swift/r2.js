@@ -55,7 +55,7 @@ b.points = 10
 print(a.points, b.points)    // 0 10
 
 let fixed = Score(points: 3)
-// fixed.points = 4          // error: fixed is a let constant
+// fixed.points = 4          // error: cannot assign to property: 'fixed' is a 'let' constant
 ~~~
 A «let» struct is completely frozen, even its «var» properties. You can also add your own «init», static properties («static let maxRank = 8») and conform to protocols, which later lessons cover.`,
         m: ['Forgetting mutating on a struct method that changes a property.', 'Expecting a change to a copied struct to show up in the original.', 'Trying to change a property of a struct stored in a let constant.', 'Using a long tuple where a named struct would be clearer.'],
@@ -594,7 +594,7 @@ struct Wallet {
 var w = Wallet()
 w.earn(5)
 print(w.coins)        // 5
-// w.coins = 100      // error: the setter is private
+// w.coins = 100      // error: cannot assign to property: 'coins' setter is inaccessible
 ~~~
 Library authors mark their API «public» deliberately; everything else stays internal so it can change freely.`,
         m: ['Forgetting import Foundation and then wondering why Date or URL is unknown.', 'Expecting to import individual files of your own module; all files in a module already see each other.', 'Marking everything public in a library, which freezes too much API.', 'Using SwiftUI or UIKit code in a Linux server project, where those frameworks do not exist.'],
