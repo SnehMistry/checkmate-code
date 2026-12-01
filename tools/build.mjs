@@ -13,9 +13,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TRACKS = path.join(ROOT, 'data', 'tracks');
 
-export function loadAllTracks() {
+export function loadAllTracks(onlyIds) {
   const out = {};
   for (const id of fs.readdirSync(TRACKS).sort()) {
+    if (onlyIds && onlyIds.length && !onlyIds.includes(id)) continue;
     const dir = path.join(TRACKS, id);
     if (!fs.statSync(dir).isDirectory()) continue;
     const ranks = [];

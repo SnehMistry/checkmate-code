@@ -153,7 +153,9 @@ function syntaxOnly(id, code) {
 }
 
 /* ---------- main ---------- */
-const all = loadAllTracks();
+let all;
+try { all = loadAllTracks(only); }
+catch (e) { console.log(`\n✗ could not load a rank file: ${e.message}\n${(e.stack || '').split('\n').slice(1, 3).join('\n')}`); process.exit(1); }
 const ids = only.length ? only : Object.keys(all);
 let totalErrors = 0, totalGaps = 0;
 const summary = [];
@@ -244,7 +246,7 @@ for (const id of ids) {
 
 // catalog ↔ tracks consistency
 const man = fs.existsSync(path.join(ROOT, 'data/tracks/manifest.js')) ? fs.readFileSync(path.join(ROOT, 'data/tracks/manifest.js'), 'utf8') : '';
-for (const id of Object.keys(all)) if (!man.includes(`"${id}"`)) { console.log(`\n✗ manifest is stale: run  node tools/build.mjs`); totalErrors++; break; }
+if (!only.length) for (const id of Object.keys(all)) if (!man.includes(`"${id}"`)) { console.log(`\n✗ manifest is stale: run  node tools/build.mjs`); totalErrors++; break; }
 
 console.log('\n' + summary.join('\n'));
 const strict = only.length > 0;
