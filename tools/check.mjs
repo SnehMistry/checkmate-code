@@ -106,6 +106,14 @@ function runSnippet(id, code) {
     const r = exec(process.execPath, ['-e', wrapped]);
     return r.ok ? { out: r.out } : { out: r.out, fail: (r.err || r.out).trim().split('\n').pop() };
   }
+  if (id === 'typescript') {
+    // Node 22.6+ strips type annotations natively (runtime behaviour only; this is not a type check).
+    const f = path.join(TMP, 'snippet.mts');
+    fs.writeFileSync(f, code + '\nexport {};\n');
+    const r = exec(process.execPath, ['--no-warnings', f]);
+    if (!r.ok && /ERR_UNSUPPORTED|strip-only|TypeScript syntax/i.test(r.err)) return { skip: 'uses TypeScript-only syntax Node cannot strip' };
+    return r.ok ? { out: r.out } : { out: r.out, fail: (r.err || r.out).trim().split('\n').find((l) => /Error/.test(l)) || 'exit' };
+  }
   if (id === 'sql' && TOOLS.python) {
     const py = 'import sqlite3,sys\nd=sqlite3.connect(":memory:")\nd.executescript(sys.argv[1])\nrows=None\nfor st in [s for s in sys.argv[2].split(";") if s.strip()]:\n  cur=d.execute(st)\n  if cur.description: rows=cur.fetchall()\nfor r in rows or []:\n  print(" ".join("NULL" if v is None else str(v) for v in r))';
     const r = exec('python3', ['-c', py, sqlSeed(), code]);
