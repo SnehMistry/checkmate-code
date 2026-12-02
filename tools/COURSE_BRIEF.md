@@ -43,7 +43,7 @@ Six files: `data/tracks/<id>/r0.js` … `r5.js`. Each calls `CC.registerRank('<i
 
 - **Every code example must be correct** for a current, widely used version of the language. If a comment says `// prints 5`, it must print 5.
 - **Never invent** library names, functions, flags, tools or facts. If you're not sure something exists, leave it out or choose something you're sure of.
-- `out` (predict-the-output) code must be a **complete, standalone, deterministic snippet**: no randomness, time, network, user input or unspecified ordering (e.g. hash-map iteration order). Keep printed values simple. The checker **executes** these for Python, JavaScript, SQL, C, C++, Ruby, Perl and Swift, and fails on any mismatch.
+- `out` (predict-the-output) code must be a **complete, standalone, deterministic snippet**: no randomness, time, network, user input or unspecified ordering (e.g. hash-map iteration order). Keep printed values simple. The checker **executes** these for Python, JavaScript, TypeScript, SQL, C, C++, Ruby, Perl, Swift and Bash, and fails on any mismatch.
   - **Python:** the site runs Python 3.12 (Pyodide). Don't use 3.13+ features.
   - **JavaScript:** the code runs inside an async function; `console.log` output is compared Node-style. Prefer printing strings and numbers.
   - **C / C++:** a snippet without `main` is wrapped in `int main(){…}` with the common headers. Include `main` yourself when you define functions.

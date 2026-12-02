@@ -60,7 +60,7 @@ node tools/check.mjs <id> --run   # validate the course; --run also executes cod
 ## Question kinds
 
 - `{ k: 'mc', q: 'Question?', o: ['right', 'wrong', 'wrong', 'wrong'], a: 0, e: 'Why.' }` — multiple choice.
-- `{ k: 'out', code: R`…`, o: ['output', …], a: 0, e: 'Why.' }` — predict the output. The code must be a complete runnable snippet: `tools/check.mjs --run` executes it for Python, JavaScript, SQL, C, C++, Ruby, Perl and Swift, and compares against `o[a]`. Multi-line output uses `\n` inside a normal quoted string. SQL output is one row per line, values separated by one space, `NULL` for null, and whole-number REAL values without `.0` (`79`, not `79.0`) — exactly what the site's table shows.
+- `{ k: 'out', code: R`…`, o: ['output', …], a: 0, e: 'Why.' }` — predict the output. The code must be a complete runnable snippet: `tools/check.mjs --run` executes it for Python, JavaScript, TypeScript, SQL, C, C++, Ruby, Perl, Swift and Bash, and compares against `o[a]`. Multi-line output uses `\n` inside a normal quoted string. SQL output is one row per line, values separated by one space, `NULL` for null, and whole-number REAL values without `.0` (`79`, not `79.0`) — exactly what the site's table shows.
 - `{ k: 'fill', q: 'Instruction.', code: R`… ___ …`, a: ['accepted', 'answers'], e: 'Why.' }` — fill in the blank (one `___`). The answer is checked ignoring case and surrounding spaces.
 - `{ k: 'bug', code: R`…`, a: 3, e: 'Why.', fix: 'corrected line' }` — find the bug; `a` is the 1-based line number.
 

@@ -140,6 +140,9 @@ function runSnippet(id, code) {
     return { out: r.out, fail: r.ok ? null : 'exit ' + r.err };
   }
   if (id === 'ruby' && TOOLS.ruby) { const r = exec('ruby', ['-e', code]); return r.ok ? { out: r.out } : { out: r.out, fail: r.err.trim().split('\n')[0] }; }
+  // Scripts may end with a non-zero status on purpose (set -e demos), so only stdout is compared.
+  // Note: macOS ships bash 3.2; questions must behave the same in bash 3.2 and 5.x.
+  if (id === 'bash') { const r = exec('bash', ['-c', code]); return { out: r.out }; }
   if (id === 'perl' && TOOLS.perl) { const r = exec('perl', ['-e', code]); return r.ok ? { out: r.out } : { out: r.out, fail: r.err.trim().split('\n')[0] }; }
   if (id === 'swift' && TOOLS.swift) {
     const f = path.join(TMP, 'main.swift'); fs.writeFileSync(f, code);
